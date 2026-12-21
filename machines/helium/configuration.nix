@@ -19,8 +19,6 @@
     useGlobalPkgs = true;
     useUserPackages = true;
   };
-  users.users.deuterium.hashedPassword = lib.mkForce "$6$vHhqSvz45B7RtNqo$ZJyeAEYoRFiO9yPuRRlr3RipCWAHOfQwweJvMG.fsyArcwvLI6uMqZ9fa4Vv4LEuwbWEgdrgLvWJY2nVI7LUB1";
-  users.users.deuterium.hashedPasswordFile = lib.mkForce null; 
   clan.core.deployment.requireExplicitUpdate = true;
 
   # Boot
