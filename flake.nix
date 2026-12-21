@@ -1,11 +1,16 @@
 {
 	inputs = {
-		nixpkgs.follows = "clan-core/nixpkgs";
+		# Machines are built from stable nixpkgs (clan uses this input for nixosSystem).
+		nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+		# Individual apps can opt into unstable via pkgs.unstable.<name>.
+		nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+		# clan-core keeps its own (unstable) nixpkgs for the clan CLI it is tested with.
 		clan-core = {
 			url = "git+https://git.clan.lol/clan/clan-core";
 		};
 		home-manager = {
-			url = "github:nix-community/home-manager";
+			# Must match the nixpkgs release.
+			url = "github:nix-community/home-manager/release-26.11";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
 		hyprland.url = "github:hyprwm/Hyprland";
@@ -34,6 +39,8 @@
         imports = [ ./clan.nix ];
         specialArgs = { inherit inputs; };
 
+        # Only used for vars generators. Machines take their nixpkgs settings
+        # (including the pkgs.unstable overlay) from modules/nixpkgs.nix.
         pkgsForSystem = system: import nixpkgs {
           inherit system;
           config.allowUnfree = true;
@@ -51,7 +58,6 @@
             "x86_64-linux"
             "aarch64-linux"
             "aarch64-darwin"
-            "x86_64-darwin"
           ]
           (system: {
             default = clan-core.inputs.nixpkgs.legacyPackages.${system}.mkShell {

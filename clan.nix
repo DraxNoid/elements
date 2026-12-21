@@ -16,12 +16,41 @@
 
   # Docs: See https://docs.clan.lol/services/definition/
   inventory.instances = {
+    # Shared nixpkgs settings (unfree + pkgs.unstable overlay) for all machines.
+    base = {
+        module = {
+            name = "importer";
+            input = "clan-core";
+        };
+        roles.default.tags.all = { };
+        roles.default.extraModules = [ ./modules/nixpkgs.nix ];
+    };
+
+    # Docs: https://docs.clan.lol/services/official/sshd/
+    # SSH server with CA-signed host keys on all machines.
     sshd = {
         module = {
             name = "sshd";
             input = "clan-core";
         };
-      	roles.server.tags.all = { };
+        roles.server.tags.all = { };
+        roles.server.settings.authorizedKeys = {
+            # Public keys that get root SSH access to all machines.
+            "helium" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsUtReTMWZdl4M1t9yg1z2aDrhxdqA4phKgWShRp+wx helium";
+        };
+    };
+
+    # Generated root password on all machines.
+    root-user = {
+        module = {
+            name = "users";
+            input = "clan-core";
+        };
+        roles.default.tags.all = { };
+        roles.default.settings = {
+            user = "root";
+            prompt = false;
+        };
     };
 
     protium-user = {
@@ -60,19 +89,6 @@
                 "docker" # This group allows the user to manage Docker containers, which is necessary for using Docker without root privileges.
             ];
         };
-    };
-
-    # Docs: https://docs.clan.lol/services/official/admin/
-    # Admin service for managing machines
-    # This service adds a root password and SSH access.
-    admin = {
-      roles.default.tags.all = { };
-      roles.default.settings.allowedKeys = {
-        # Insert the public key that you want to use for SSH access.
-        # All keys will have ssh access to all machines ("tags.all" means 'all machines').
-        # Alternatively set 'users.users.root.openssh.authorizedKeys.keys' in each machine
-        "helium" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsUtReTMWZdl4M1t9yg1z2aDrhxdqA4phKgWShRp+wx helium";
-      };
     };
 
     # Docs: https://docs.clan.lol/services/official/zerotier/
