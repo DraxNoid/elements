@@ -1,11 +1,11 @@
 { lib, config, pkgs, ... }:
 
 {
-  options = {
+  options.elements = {
     zellij.enable = lib.mkEnableOption "enables zellij";
   };
 
-  config = lib.mkIf config.zellij.enable {
+  config = lib.mkIf config.elements.zellij.enable {
     programs.zellij = {
       enable = true;
       # Provide additional configuration as needed

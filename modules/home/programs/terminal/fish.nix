@@ -1,16 +1,16 @@
 { lib, config, ...}:
 let
-    repo = config.shared.repoPath;
+    repo = config.elements.shared.repoPath;
 in
 {
-    options = {
+    options.elements = {
         fish.enable = lib.mkEnableOption "enables fish";
     };
 
-    config = lib.mkIf config.fish.enable {
+    config = lib.mkIf config.elements.fish.enable {
         programs.fish = {
             enable = true;
-            interactiveShellInit = lib.mkIf config.starship.enable ''
+            interactiveShellInit = lib.mkIf config.elements.starship.enable ''
                 starship init fish | direnv hook fish | source
             '';                
             shellAliases = {

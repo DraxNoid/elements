@@ -1,11 +1,11 @@
 { inputs, lib, config, pkgs, ...}: 
 
 {    
-    options = {
+    options.elements = {
         orca-slicer.enable = lib.mkEnableOption "enables orca-slicer";
     };
 
-    config = lib.mkIf config.orca-slicer.enable {
+    config = lib.mkIf config.elements.orca-slicer.enable {
         home.packages = [ pkgs.orca-slicer ];
 	};		
 }

@@ -3,11 +3,11 @@ let
 	# Wallpaper in this repo, copied to the Nix store.
 	wallpaper = "${../wallpapers/nix-black-4k.png}";
 in {
-    options = {
+    options.elements = {
         hyprlock.enable = lib.mkEnableOption "enables hyprlock";
     };
 
-    config = lib.mkIf config.hyprlock.enable {
+    config = lib.mkIf config.elements.hyprlock.enable {
       	programs.hyprlock = {
 		enable = true;
 		settings = {

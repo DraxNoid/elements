@@ -4,11 +4,11 @@
         self.inputs.zen-browser.homeModules.beta
     ];
     
-    options = {
+    options.elements = {
         zen-browser.enable = lib.mkEnableOption "enables zen browser";
     };
 
-    config = lib.mkIf config.zen-browser.enable {
+    config = lib.mkIf config.elements.zen-browser.enable {
        	programs.zen-browser = {
             enable = true;	
             setAsDefaultBrowser = true;

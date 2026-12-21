@@ -1,11 +1,11 @@
 { inputs, lib, config, pkgs, ...}: 
 
 {    
-    options = {
+    options.elements = {
         pavucontrol.enable = lib.mkEnableOption "enables pavucontrol";
     };
 
-    config = lib.mkIf config.pavucontrol.enable {
+    config = lib.mkIf config.elements.pavucontrol.enable {
         home.packages = [ pkgs.pavucontrol ];
 	};		
 }

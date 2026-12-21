@@ -1,11 +1,11 @@
 { inputs, lib, config, pkgs, ...}: 
 
 {    
-    options = {
+    options.elements = {
         rofi.enable = lib.mkEnableOption "enables rofi";
     };
 
-    config = lib.mkIf config.rofi.enable {
+    config = lib.mkIf config.elements.rofi.enable {
         home.packages = [ pkgs.rofi ];
 	};		
 }

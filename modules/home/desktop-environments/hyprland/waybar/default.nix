@@ -1,10 +1,10 @@
 { lib, config, ...}:
 {
-	options = {
+	options.elements = {
 		waybar.enable = lib.mkEnableOption "enables waybar";
 	};
 
-	config = lib.mkIf config.waybar.enable {
+	config = lib.mkIf config.elements.waybar.enable {
 		xdg.configFile = {
 			"waybar" = {
 				source = ./config;

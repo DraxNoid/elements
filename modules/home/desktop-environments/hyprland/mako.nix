@@ -1,11 +1,11 @@
 { inputs, lib, config, pkgs, ...}: 
 
 {    
-    options = {
+    options.elements = {
         mako.enable = lib.mkEnableOption "enables mako";
     };
 
-    config = lib.mkIf config.mako.enable {
+    config = lib.mkIf config.elements.mako.enable {
        	services.mako = {
             enable = true;
             settings = {

@@ -3,5 +3,5 @@
     ./hyprland
   ];
 
-  hyprland-de.enable = lib.mkDefault true;
+  elements.hyprland-de.enable = lib.mkDefault true;
 }

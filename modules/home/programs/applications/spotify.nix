@@ -1,11 +1,11 @@
 { inputs, lib, config, pkgs, ...}: 
 
 {    
-    options = {
+    options.elements = {
         spotify.enable = lib.mkEnableOption "enables spotify";
     };
 
-    config = lib.mkIf config.spotify.enable {
+    config = lib.mkIf config.elements.spotify.enable {
         home.packages = [ pkgs.spotify ];
 	};		
 }

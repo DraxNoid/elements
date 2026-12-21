@@ -1,11 +1,11 @@
 { inputs, lib, config, pkgs, ...}: 
 
 {    
-    options = {
+    options.elements = {
         hyprshot.enable = lib.mkEnableOption "enables hyprshot";
     };
 
-    config = lib.mkIf config.hyprshot.enable {
+    config = lib.mkIf config.elements.hyprshot.enable {
         home.packages = [ pkgs.hyprshot ];
 	};		
 }

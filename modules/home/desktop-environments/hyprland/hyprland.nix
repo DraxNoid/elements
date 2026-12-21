@@ -1,11 +1,11 @@
 { lib, config, ... }:
 
 {
-    options = {
+    options.elements = {
         hyprland.enable = lib.mkEnableOption "enables hyprland";
     };
 
-    config = lib.mkIf config.hyprland.enable {
+    config = lib.mkIf config.elements.hyprland.enable {
         wayland.windowManager.hyprland = {
             enable = true;
 
@@ -21,8 +21,8 @@
             settings = {
                 # Lua locals, used by the keybinds and autostart in extraConfig.
                 mainMod = { _var = "SUPER"; };
-                browser = { _var = config.shared.browser; };
-                terminal = { _var = config.shared.terminal; };
+                browser = { _var = config.elements.shared.browser; };
+                terminal = { _var = config.elements.shared.terminal; };
                 fileManager = { _var = "thunar"; };
                 menu = { _var = "rofi -show drun"; };
 

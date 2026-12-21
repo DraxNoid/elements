@@ -2,11 +2,11 @@
 let 
     package = "webcord";
 in {    
-    options = {
+    options.elements = {
         ${package}.enable = lib.mkEnableOption "enables ${package}";
     };
 
-    config = lib.mkIf config.${package}.enable {
+    config = lib.mkIf config.elements.${package}.enable {
         home.packages = [ pkgs.${package} ];
 	};		
 }

@@ -10,19 +10,19 @@
     ./clipse.nix
     ./mako.nix
   ];
-  options = {
+  options.elements = {
     hyprland-de.enable = lib.mkEnableOption "enables hyprland-de";
   };
 
-  config = lib.mkIf config.hyprland-de.enable {
-    hyprland.enable = lib.mkDefault true;
-    waybar.enable = lib.mkDefault true;
-    hyprpaper.enable = lib.mkDefault true;
-    hyprlock.enable = lib.mkDefault true;
-    brightnessctl.enable = lib.mkDefault true;
-    pavucontrol.enable = lib.mkDefault true;
-    hyprshot.enable = lib.mkDefault true;
-    clipse.enable = lib.mkDefault true;
-    mako.enable = lib.mkDefault true;
+  config = lib.mkIf config.elements.hyprland-de.enable {
+    elements.hyprland.enable = lib.mkDefault true;
+    elements.waybar.enable = lib.mkDefault true;
+    elements.hyprpaper.enable = lib.mkDefault true;
+    elements.hyprlock.enable = lib.mkDefault true;
+    elements.brightnessctl.enable = lib.mkDefault true;
+    elements.pavucontrol.enable = lib.mkDefault true;
+    elements.hyprshot.enable = lib.mkDefault true;
+    elements.clipse.enable = lib.mkDefault true;
+    elements.mako.enable = lib.mkDefault true;
   };
 }

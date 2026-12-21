@@ -1,11 +1,11 @@
 { lib, config, ...}: 
 
 {
-    options = {
+    options.elements = {
         git.enable = lib.mkEnableOption "enables git";
     };
 
-    config = lib.mkIf config.git.enable {
+    config = lib.mkIf config.elements.git.enable {
         programs.git = {
             enable = true;
             signing = {

@@ -1,11 +1,11 @@
 { inputs, lib, config, pkgs, ...}: 
 
 {    
-    options = {
+    options.elements = {
         vscode.enable = lib.mkEnableOption "enables vscode";
     };
 
-    config = lib.mkIf config.vscode.enable {
+    config = lib.mkIf config.elements.vscode.enable {
         programs.vscode = {
             enable = true;
             profiles = {

@@ -14,16 +14,16 @@
   ];
   
   config = {
-    ghostty.enable = lib.mkDefault true;
-    fish.enable = lib.mkDefault true;
-    starship.enable = lib.mkDefault true;
-    tmux.enable = lib.mkDefault true;
-    git.enable = lib.mkDefault true;
-    yazi.enable = lib.mkDefault true;
-    neovim.enable = lib.mkDefault true;
-    lazygit.enable = lib.mkDefault true;
-    zellij.enable = lib.mkDefault true;
+    elements.ghostty.enable = lib.mkDefault true;
+    elements.fish.enable = lib.mkDefault true;
+    elements.starship.enable = lib.mkDefault true;
+    elements.tmux.enable = lib.mkDefault true;
+    elements.git.enable = lib.mkDefault true;
+    elements.yazi.enable = lib.mkDefault true;
+    elements.neovim.enable = lib.mkDefault true;
+    elements.lazygit.enable = lib.mkDefault true;
+    elements.zellij.enable = lib.mkDefault true;
 
-    shared.terminal = lib.findFirst (term: config.${term}.enable) "" [ "ghostty" "kitty" ];
+    elements.shared.terminal = lib.findFirst (term: (config.elements.${term}.enable or false)) "" [ "ghostty" "kitty" ];
   };
 }

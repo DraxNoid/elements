@@ -2,14 +2,14 @@
 let 
     program = "lazygit";
 in {    
-    options = {
+    options.elements = {
         ${program}.enable = lib.mkEnableOption "enables ${program}";
     };
 
-    config = lib.mkIf config.${program}.enable {
+    config = lib.mkIf config.elements.${program}.enable {
         programs.${program} = {
             enable = true;
-            enableFishIntegration = lib.mkIf config.fish.enable true;
+            enableFishIntegration = lib.mkIf config.elements.fish.enable true;
         };
 	};		
 }

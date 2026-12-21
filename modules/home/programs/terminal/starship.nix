@@ -1,11 +1,11 @@
 { lib, config, ...}: 
 
 {
-    options = {
+    options.elements = {
         starship.enable = lib.mkEnableOption "enables starship";
     };
 
-    config = lib.mkIf config.starship.enable {
+    config = lib.mkIf config.elements.starship.enable {
       	programs.starship = {
 			enable = true;
 			settings = {

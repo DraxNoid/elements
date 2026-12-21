@@ -1,14 +1,14 @@
 { lib, config, ...}: 
 
 {
-    options = {
+    options.elements = {
         ghostty.enable = lib.mkEnableOption "enables ghostty";
     };
 
-    config = lib.mkIf config.ghostty.enable {
+    config = lib.mkIf config.elements.ghostty.enable {
       	programs.ghostty = {
             enable = true;
-            enableFishIntegration = lib.mkIf config.fish.enable true;
+            enableFishIntegration = lib.mkIf config.elements.fish.enable true;
             settings = {
                 command = "fish";
             };

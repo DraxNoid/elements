@@ -1,8 +1,8 @@
 { lib, config, pkgs, ... }:
 let
-    cfg = config.neovim;
+    cfg = config.elements.neovim;
 in {
-    options.neovim = {
+    options.elements.neovim = {
         enable = lib.mkEnableOption "enables neovim";
 
         configPath = lib.mkOption {
@@ -10,7 +10,7 @@ in {
             # LazyVim writes lazy-lock.json and lazyvim.json into its config
             # directory, so ~/.config/nvim links to a checkout of this repo
             # (editable) instead of a read-only copy in the Nix store.
-            default = "${config.shared.repoPath}/modules/home/programs/terminal/neovim/config";
+            default = "${config.elements.shared.repoPath}/modules/home/programs/terminal/neovim/config";
             description = "Neovim config directory inside a checkout of the elements repo.";
         };
     };

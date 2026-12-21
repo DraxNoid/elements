@@ -4,13 +4,13 @@
     ./programs
   ];
 
-  options.shared = lib.mkOption {
+  options.elements.shared = lib.mkOption {
     type = lib.types.attrs;
     default = {};
-    description = "Shareds settings";
+    description = "Settings shared between modules: browser, terminal, repoPath.";
   };
 
   # Where this repo is checked out. Neovim's config and the fish
   # rebuild/flake-update functions use it.
-  config.shared.repoPath = "${config.home.homeDirectory}/elements";
+  config.elements.shared.repoPath = "${config.home.homeDirectory}/elements";
 }
