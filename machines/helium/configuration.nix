@@ -158,6 +158,8 @@
 
   # Programs
   programs.hyprland.enable = true;
+  # Run prebuilt dynamically linked binaries, e.g. language servers installed by Neovim's Mason.
+  programs.nix-ld.enable = true;
 
   # Virtualization
   virtualisation.docker.enable = true;
