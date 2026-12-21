@@ -26,6 +26,25 @@
         roles.default.extraModules = [ ./modules/nixos/base.nix ];
     };
 
+    # Shared configuration per machine role (tag).
+    desktop = {
+        module = {
+            name = "importer";
+            input = "clan-core";
+        };
+        roles.default.tags.desktop = { };
+        roles.default.extraModules = [ ./modules/nixos/desktop.nix ];
+    };
+
+    server = {
+        module = {
+            name = "importer";
+            input = "clan-core";
+        };
+        roles.default.tags.server = { };
+        roles.default.extraModules = [ ./modules/nixos/server.nix ];
+    };
+
     # Docs: https://docs.clan.lol/services/official/sshd/
     # SSH server with CA-signed host keys on all machines.
     sshd = {

@@ -1,3 +1,4 @@
+# helium: Lenovo laptop (desktop role, see modules/nixos/desktop.nix).
 {
   self,
   inputs,
@@ -23,7 +24,7 @@
   };
   clan.core.deployment.requireExplicitUpdate = true;
 
-  # Boot
+  # Boot (GRUB with os-prober: this laptop dual-boots)
   boot = {
     loader = {
       systemd-boot.enable = false;
@@ -54,39 +55,6 @@
     ];
   };
 
-  # Networking
-  networking = {
-    networkmanager.enable = true;
-    nameservers = [
-      "1.1.1.1#one.one.one.one"
-      "1.0.0.1#one.one.one.one"
-    ];
-    firewall.allowedTCPPorts = [ 5353 ];
-  };
-
-  # Encrypted, validated DNS to Cloudflare (the `#one.one.one.one` names above are the TLS server names).
-  services.resolved = {
-    enable = true;
-    settings.Resolve = {
-      DNSSEC = "true";
-      DNSOverTLS = "true";
-      Domains = [ "~." ];
-      FallbackDNS = [
-        "1.1.1.1#one.one.one.one"
-        "1.0.0.1#one.one.one.one"
-      ];
-    };
-  };
-
-  # Hardware
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
-    settings.General = {
-      Experimental = true;
-    };
-  };
-
   # Time & Locale
   time.timeZone = "Europe/Amsterdam";
 
@@ -105,87 +73,16 @@
     };
   };
 
-  # Environment
-  environment = {
-    sessionVariables.NIXOS_OZONE_WL = "1";
-    systemPackages = with pkgs; [
-      vim
-      git
-      lxqt.lxqt-policykit
-      gvfs
-      samba
-      xdg-desktop-portal
-      xdg-desktop-portal-gtk
-    ];
+  # Log straight into the desktop as deuterium.
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = "deuterium";
+  };
+  systemd.services = {
+    "getty@tty1".enable = false;
+    "autovt@tty1".enable = false;
   };
 
-  # Services
-  services = {
-    blueman.enable = true;
-
-    displayManager = {
-      sddm = {
-        enable = true;
-        wayland.enable = true;
-      };
-      autoLogin = {
-        enable = true;
-        user = "deuterium";
-      };
-    };
-
-    xserver = {
-      xkb.layout = "us";
-      xkb.variant = "";
-    };
-
-    printing.enable = true;
-
-    pulseaudio.enable = false;
-
-    pipewire = {
-      enable = true;
-      alsa = {
-        enable = true;
-        support32Bit = true;
-      };
-      pulse.enable = true;
-    };
-
-    dbus.enable = true;
-    gvfs.enable = true;
-  };
-
-  # Security
-  security = {
-    rtkit.enable = true;
-    polkit.enable = true;
-    pam.services.sddm.enableGnomeKeyring = true;
-  };
-
-  # Systemd
-  systemd = {
-    services = {
-      "getty@tty1".enable = false;
-      "autovt@tty1".enable = false;
-    };
-    user.services.dbus.enable = true;
-  };
-
-  # Programs
-  programs.hyprland.enable = true;
-  # Run prebuilt dynamically linked binaries, e.g. language servers installed by Neovim's Mason.
-  programs.nix-ld.enable = true;
-
-  # Virtualization
-  virtualisation.docker.enable = true;
-
-  # Fonts
-  fonts.fontDir.enable = true;
-
-  # Nixpkgs
-  nixpkgs.config.allowUnfree = true;
-
-  # System
+  # This laptop was first installed with NixOS 24.05.
   system.stateVersion = "24.05";
 }
