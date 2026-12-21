@@ -18,6 +18,8 @@
     extraSpecialArgs = { inherit self inputs; };
     useGlobalPkgs = true;
     useUserPackages = true;
+    # Rename existing files instead of failing activation when home-manager takes them over.
+    backupFileExtension = "hm-backup";
   };
   clan.core.deployment.requireExplicitUpdate = true;
 
@@ -60,6 +62,20 @@
       "1.0.0.1#one.one.one.one"
     ];
     firewall.allowedTCPPorts = [ 5353 ];
+  };
+
+  # Encrypted, validated DNS to Cloudflare (the `#one.one.one.one` names above are the TLS server names).
+  services.resolved = {
+    enable = true;
+    settings.Resolve = {
+      DNSSEC = "true";
+      DNSOverTLS = "true";
+      Domains = [ "~." ];
+      FallbackDNS = [
+        "1.1.1.1#one.one.one.one"
+        "1.0.0.1#one.one.one.one"
+      ];
+    };
   };
 
   # Hardware
