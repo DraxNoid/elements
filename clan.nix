@@ -98,6 +98,8 @@
         };
 
         roles.default.tags.desktop = { };
+        # deuterium's home-manager config comes along wherever the user exists.
+        roles.default.extraModules = [ ./users/deuterium ];
         roles.default.settings = {
             user = "deuterium";
             groups = [

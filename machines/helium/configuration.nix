@@ -1,27 +1,11 @@
 # helium: Lenovo laptop (desktop role, see modules/nixos/desktop.nix).
-{
-  self,
-  inputs,
-  config,
-  pkgs,
-  lib,
-  ...
-}:
+{ self, pkgs, ... }:
 {
   imports = [
     self.inputs.minegrub-theme.nixosModules.default
-    self.inputs.home-manager.nixosModules.default
     ./hardware-configuration.nix
-    ../../users/deuterium
   ];
 
-  home-manager = {
-    extraSpecialArgs = { inherit self inputs; };
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    # Rename existing files instead of failing activation when home-manager takes them over.
-    backupFileExtension = "hm-backup";
-  };
   clan.core.deployment.requireExplicitUpdate = true;
 
   # Boot (GRUB with os-prober: this laptop dual-boots)
