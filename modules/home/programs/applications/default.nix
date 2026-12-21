@@ -20,7 +20,8 @@
     webcord.enable = lib.mkDefault true;
     jellyfin.enable = lib.mkDefault true;
 
-    shared.browser = if config.zen-browser.enable then "zen"
+    # The zen-browser beta module installs the binary as `zen-beta`.
+    shared.browser = if config.zen-browser.enable then "zen-beta"
       else "";
   };
 }

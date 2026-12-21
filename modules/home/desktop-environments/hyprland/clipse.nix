@@ -7,6 +7,7 @@
 
     config = lib.mkIf config.clipse.enable {
 	    services.clipse.enable = true;
-        home.packages = [ pkgs.wl-clipboard ];
+        # wl-clip-persist is autostarted by Hyprland (see hyprland.nix).
+        home.packages = [ pkgs.wl-clipboard pkgs.wl-clip-persist ];
 	};		
 }
