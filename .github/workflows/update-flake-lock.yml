@@ -1,0 +1,88 @@
+name: Update flake inputs
+
+# Weekly `nix flake update` as a pull request, then checks every machine on it.
+#
+# Pull requests opened by GitHub Actions don't trigger other workflows, so the
+# checks run here and the result is posted on the PR (comment + `machines`
+# status) instead of relying on check.yml's pull_request trigger.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    outputs:
+      pr: ${{ steps.update.outputs.pull-request-number }}
+      operation: ${{ steps.update.outputs.pull-request-operation }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Update flake.lock and open PR
+        id: update
+        uses: DeterminateSystems/update-flake-lock@v29
+        with:
+          pr-title: "flake.lock: update inputs"
+          pr-labels: dependencies
+          pr-body: |
+            Automated `nix flake update` by the [update-flake-lock](https://github.com/DeterminateSystems/update-flake-lock) workflow.
+
+            ```
+            {{ env.GIT_COMMIT_MESSAGE }}
+            ```
+
+            ### Checks
+
+            The **Update flake inputs** workflow evaluates and builds every machine on this branch
+            and posts the result below (comment and `machines` status).
+
+            - If it reports missing clan vars, run `clan vars generate` with the admin key and push to this branch.
+            - Builds can't catch runtime breakage (e.g. a program that changed its config format).
+              Boot-test big updates such as a new NixOS release before deploying.
+
+  check:
+    needs: update
+    if: needs.update.outputs.pr != '' && needs.update.outputs.operation != 'closed'
+    uses: ./.github/workflows/check.yml
+    with:
+      ref: update_flake_lock_action
+
+  report:
+    needs: [update, check]
+    if: always() && needs.update.outputs.pr != '' && needs.update.outputs.operation != 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Report check result on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.update.outputs.pr }}
+          RESULT: ${{ needs.check.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          sha=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+          if [ "$RESULT" = success ]; then
+            state=success
+            msg="✅ All machines evaluate, have their clan vars and build. [Workflow run]($RUN_URL)"
+          else
+            state=failure
+            msg="❌ Machine check: $RESULT. See the [workflow run]($RUN_URL) for details."
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+            -f state="$state" -f context=machines \
+            -f description="Evaluate and build all machines" -f target_url="$RUN_URL" > /dev/null
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$msg"

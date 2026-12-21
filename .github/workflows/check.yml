@@ -1,0 +1,54 @@
+name: Check machines
+
+# Evaluates and builds every clan machine and checks that all clan vars exist.
+# This catches evaluation and build breakage from updates. It cannot catch
+# runtime problems (e.g. a program that stopped reading its config file), so
+# boot-test large updates before deploying.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to check out
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  machine:
+    name: ${{ matrix.machine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add new machines here.
+        machine: [hydrogen, helium]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      # helium's closure is ~10 GB; give /nix the runner's spare disk space.
+      # Must run before Nix is installed.
+      - name: Free disk space for /nix
+        uses: wimpysworld/nothing-but-nix@v12
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Evaluate
+        run: nix eval --raw .#nixosConfigurations.${{ matrix.machine }}.config.system.build.toplevel.drvPath
+
+      # Fails when an update needs new vars (run `clan vars generate` with the admin key).
+      - name: Check clan vars
+        run: nix develop --command clan vars check ${{ matrix.machine }}
+
+      - name: Build
+        run: nix build --no-link --print-out-paths -L .#nixosConfigurations.${{ matrix.machine }}.config.system.build.toplevel
