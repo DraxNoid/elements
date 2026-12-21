@@ -1,4 +1,10 @@
-{ pkgs, lib, config, ...}: {
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
+{
   imports = [
     ./hyprland.nix
     ./waybar

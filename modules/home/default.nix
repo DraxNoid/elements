@@ -1,4 +1,4 @@
-{ config, lib, ...}: {
+{ config, lib, ... }: {
   imports = [
     ./desktop-environments
     ./programs
@@ -6,7 +6,7 @@
 
   options.elements.shared = lib.mkOption {
     type = lib.types.attrs;
-    default = {};
+    default = { };
     description = "Settings shared between modules: browser, terminal, repoPath.";
   };
 

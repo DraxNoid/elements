@@ -1,7 +1,7 @@
 # ---
 # schema = "single-disk"
 # [placeholders]
-# mainDisk = "/dev/disk/by-id/ata-QEMU_HARDDISK_9267a601f0c34ebfb201" 
+# mainDisk = "/dev/disk/by-id/ata-QEMU_HARDDISK_9267a601f0c34ebfb201"
 # ---
 # This file was automatically generated!
 # CHANGING this configuration requires wiping and reinstalling the machine

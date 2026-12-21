@@ -1,4 +1,9 @@
-{ lib, config, options, ... }:
+{
+  lib,
+  config,
+  options,
+  ...
+}:
 {
   imports = [
     ./common.nix
@@ -12,7 +17,7 @@
     ./lazygit.nix
     ./zellij.nix
   ];
-  
+
   config = {
     elements.ghostty.enable = lib.mkDefault true;
     elements.fish.enable = lib.mkDefault true;
@@ -24,6 +29,9 @@
     elements.lazygit.enable = lib.mkDefault true;
     elements.zellij.enable = lib.mkDefault true;
 
-    elements.shared.terminal = lib.findFirst (term: (config.elements.${term}.enable or false)) "" [ "ghostty" "kitty" ];
+    elements.shared.terminal = lib.findFirst (term: (config.elements.${term}.enable or false)) "" [
+      "ghostty"
+      "kitty"
+    ];
   };
 }

@@ -6,11 +6,17 @@
   inventory.machines = {
     # Define machines here.
     hydrogen = {
-        # The 'tags' attribute is used to group machines and assign services to them.
-        tags = [ "nixos" "server" ];
+      # The 'tags' attribute is used to group machines and assign services to them.
+      tags = [
+        "nixos"
+        "server"
+      ];
     };
     helium = {
-        tags = [ "nixos" "desktop" ];
+      tags = [
+        "nixos"
+        "desktop"
+      ];
     };
   };
 
@@ -18,98 +24,99 @@
   inventory.instances = {
     # Shared nixpkgs settings (unfree + pkgs.unstable overlay) for all machines.
     base = {
-        module = {
-            name = "importer";
-            input = "clan-core";
-        };
-        roles.default.tags.all = { };
-        roles.default.extraModules = [ ./modules/nixos/base.nix ];
+      module = {
+        name = "importer";
+        input = "clan-core";
+      };
+      roles.default.tags.all = { };
+      roles.default.extraModules = [ ./modules/nixos/base.nix ];
     };
 
     # Shared configuration per machine role (tag).
     desktop = {
-        module = {
-            name = "importer";
-            input = "clan-core";
-        };
-        roles.default.tags.desktop = { };
-        roles.default.extraModules = [ ./modules/nixos/desktop.nix ];
+      module = {
+        name = "importer";
+        input = "clan-core";
+      };
+      roles.default.tags.desktop = { };
+      roles.default.extraModules = [ ./modules/nixos/desktop.nix ];
     };
 
     server = {
-        module = {
-            name = "importer";
-            input = "clan-core";
-        };
-        roles.default.tags.server = { };
-        roles.default.extraModules = [ ./modules/nixos/server.nix ];
+      module = {
+        name = "importer";
+        input = "clan-core";
+      };
+      roles.default.tags.server = { };
+      roles.default.extraModules = [ ./modules/nixos/server.nix ];
     };
 
     # Docs: https://docs.clan.lol/services/official/sshd/
     # SSH server with CA-signed host keys on all machines.
     sshd = {
-        module = {
-            name = "sshd";
-            input = "clan-core";
-        };
-        roles.server.tags.all = { };
-        roles.server.settings.authorizedKeys = {
-            # Public keys that get root SSH access to all machines.
-            "helium" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsUtReTMWZdl4M1t9yg1z2aDrhxdqA4phKgWShRp+wx helium";
-        };
+      module = {
+        name = "sshd";
+        input = "clan-core";
+      };
+      roles.server.tags.all = { };
+      roles.server.settings.authorizedKeys = {
+        # Public keys that get root SSH access to all machines.
+        "helium" =
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsUtReTMWZdl4M1t9yg1z2aDrhxdqA4phKgWShRp+wx helium";
+      };
     };
 
     # Generated root password on all machines.
     root-user = {
-        module = {
-            name = "users";
-            input = "clan-core";
-        };
-        roles.default.tags.all = { };
-        roles.default.settings = {
-            user = "root";
-            prompt = false;
-        };
+      module = {
+        name = "users";
+        input = "clan-core";
+      };
+      roles.default.tags.all = { };
+      roles.default.settings = {
+        user = "root";
+        prompt = false;
+      };
     };
 
     protium-user = {
-        module = {
-            name = "users";
-            input = "clan-core";
-        };
+      module = {
+        name = "users";
+        input = "clan-core";
+      };
 
-        roles.default.tags.server = { };
-        roles.default.settings = {
-            user = "protium";
-            groups = [
-                "wheel" # This group allows the user to use 'sudo' to execute commands as root.
-                "networkmanager" # This group allows the user to manage network connections using NetworkManager.
-                "video" # This group allows the user to access video devices, which is necessary for using the display server and graphical applications.
-                "audio" # This group allows the user to access audio devices, which is necessary for using sound in graphical applications.
-                "docker" # This group allows the user to manage Docker containers, which is necessary for using Docker without root privileges.
-            ];
-        };
+      roles.default.tags.server = { };
+      roles.default.settings = {
+        user = "protium";
+        groups = [
+          "wheel" # This group allows the user to use 'sudo' to execute commands as root.
+          "networkmanager" # This group allows the user to manage network connections using NetworkManager.
+          "video" # This group allows the user to access video devices, which is necessary for using the display server and graphical applications.
+          "audio" # This group allows the user to access audio devices, which is necessary for using sound in graphical applications.
+          "docker" # This group allows the user to manage Docker containers, which is necessary for using Docker without root privileges.
+        ];
+      };
     };
 
     deuterium-user = {
-        module = {
-            name = "users";
-            input = "clan-core";
-        };
+      module = {
+        name = "users";
+        input = "clan-core";
+      };
 
-        roles.default.tags.desktop = { };
-        # deuterium's home-manager config comes along wherever the user exists.
-        roles.default.extraModules = [ ./users/deuterium ];
-        roles.default.settings = {
-            user = "deuterium";
-            groups = [
-                "wheel" # This group allows the user to use 'sudo' to execute commands as root.
-                "networkmanager" # This group allows the user to manage network connections using NetworkManager.
-                "video" # This group allows the user to access video devices, which is necessary for using the display server and graphical applications.
-                "audio" # This group allows the user to access audio devices, which is necessary for using sound in graphical applications.
-                "docker" # This group allows the user to manage Docker containers, which is necessary for using Docker without root privileges.
-            ];
-        };
+      roles.default.tags.desktop = { };
+      # deuterium's home-manager config comes along wherever the user exists.
+      roles.default.extraModules = [ ./users/deuterium ];
+      roles.default.settings = {
+        user = "deuterium";
+        groups = [
+          "wheel" # This group allows the user to use 'sudo' to execute commands as root.
+          "networkmanager" # This group allows the user to manage network connections using NetworkManager.
+          "video" # This group allows the user to access video devices, which is necessary for using the display server and graphical applications.
+          "audio" # This group allows the user to access audio devices, which is necessary for using sound in graphical applications.
+          "docker" # This group allows the user to manage Docker containers, which is necessary for using Docker without root privileges.
+        ];
+      };
     };
 
     # Docs: https://docs.clan.lol/services/official/zerotier/

@@ -1,9 +1,9 @@
 { lib, pkgs, ... }: {
-    home.packages = with pkgs; [
-        ripgrep
-        htop
-        fd
-        zip
-        unzip
-    ];
-}   
+  home.packages = with pkgs; [
+    ripgrep
+    htop
+    fd
+    zip
+    unzip
+  ];
+}

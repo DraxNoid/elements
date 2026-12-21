@@ -21,6 +21,22 @@ permissions:
   contents: read
 
 jobs:
+  format:
+    name: formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      # Fix locally with `nix fmt`.
+      - name: Check Nix formatting
+        run: nix fmt -- --ci
+
   machine:
     name: ${{ matrix.machine }}
     runs-on: ubuntu-latest
