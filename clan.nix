@@ -23,7 +23,7 @@
             input = "clan-core";
         };
         roles.default.tags.all = { };
-        roles.default.extraModules = [ ./modules/nixpkgs.nix ];
+        roles.default.extraModules = [ ./modules/nixos/base.nix ];
     };
 
     # Docs: https://docs.clan.lol/services/official/sshd/

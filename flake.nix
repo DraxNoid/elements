@@ -43,7 +43,7 @@
         specialArgs = { inherit inputs; };
 
         # Only used for vars generators. Machines take their nixpkgs settings
-        # (including the pkgs.unstable overlay) from modules/nixpkgs.nix.
+        # (including the pkgs.unstable overlay) from modules/nixos/base.nix.
         pkgsForSystem = system: import nixpkgs {
           inherit system;
           config.allowUnfree = true;

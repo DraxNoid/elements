@@ -1,5 +1,5 @@
 # Shared nixpkgs settings for every machine.
-# Applied through the `base` importer instance in clan.nix.
+# Applied to every machine through the `base` importer instance in clan.nix.
 { inputs, ... }:
 {
   nixpkgs.config.allowUnfree = true;
