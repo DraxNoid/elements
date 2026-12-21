@@ -1,0 +1,5 @@
+# Whitespace-only reformat commits; `git blame` and GitHub skip these.
+# Use locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format all Nix files with nixfmt
+5cbf0b21d500dd47dfcd27e16011569393cf7938
