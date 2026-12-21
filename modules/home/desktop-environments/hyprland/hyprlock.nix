@@ -1,6 +1,7 @@
 { lib, config, ...}: 
 let
-	configPath = "${config.home.homeDirectory}/.nixos/home/config";
+	# Wallpaper in this repo, copied to the Nix store.
+	wallpaper = "${../wallpapers/nix-black-4k.png}";
 in {
     options = {
         hyprlock.enable = lib.mkEnableOption "enables hyprlock";
@@ -12,7 +13,7 @@ in {
 		settings = {
 			background = {
 				monitor = "";
-				path = "${configPath}/wallpaper/nix-black-4k.png";   # supports png, jpg, webp (no animations, though)
+				path = wallpaper;   # supports png, jpg, webp (no animations, though)
 				color = "rgba(25, 20, 20, 1.0)";
 				# all these options are taken from hyprland, see https://wiki.hyprland.org/Configuring/Variables/#blur for explanations
 				blur_passes = 0; # 0 disables blurring

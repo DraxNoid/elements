@@ -1,5 +1,7 @@
-{ lib, config, ...}: 
-
+{ lib, config, ...}:
+let
+    repo = config.shared.repoPath;
+in
 {
     options = {
         fish.enable = lib.mkEnableOption "enables fish";
@@ -14,27 +16,22 @@
             shellAliases = {
                 mnt = "cd /run/user/$(id -u)/gvfs"; 
             };
+            # Function bodies only: home-manager wraps each in `function <name> ... end`.
+            # Uses the clan CLI from the repo's dev shell, so its version matches flake.lock.
             functions = {
                 rebuild = ''
-                    function rebuild
-                        if test (count $argv) -eq 0
-                            echo "Usage: rebuild <profile>"
-                            return 1
-                        end
-                        set profile $argv[1]
-                        sudo nixos-rebuild switch --impure --flake ~/.nixos#$profile
+                    if test (count $argv) -eq 0
+                        echo "Usage: rebuild <machine>..."
+                        return 1
                     end
+                    nix develop ${repo} --command clan machines update $argv --flake ${repo}
                 '';
                 flake-update = ''
-                    function flake-update
-                        if test (count $argv) -eq 0
-                            echo "Usage: flake-update <profile>"
-                            return 1
-                        end
-                        set profile $argv[1]
-                        nix flake update --flake ~/.nixos
-                        rebuild $profile
+                    if test (count $argv) -eq 0
+                        echo "Usage: flake-update <machine>..."
+                        return 1
                     end
+                    nix flake update --flake ${repo}; and rebuild $argv
                 '';
             };
         };

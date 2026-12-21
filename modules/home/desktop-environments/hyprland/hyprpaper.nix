@@ -1,6 +1,7 @@
 { lib, config, ...}: 
 let
-	wallpapersPath = "${config.home.homeDirectory}/.nixos/home/desktop-environments/wallpapers";
+	# Wallpapers in this repo, copied to the Nix store.
+	wallpaper = "${../wallpapers/nix-black-4k.png}";
 in {
     options = {
         hyprpaper.enable = lib.mkEnableOption "enables hyprpaper";
@@ -11,12 +12,12 @@ in {
 			enable = true;
 			settings = {
 				preload = [
-					"${wallpapersPath}/nix-black-4k.png"
+					wallpaper
 				];
 				wallpaper = [
 					{
 						monitor = "";
-						path = "${wallpapersPath}/nix-black-4k.png";
+						path = wallpaper;
 					}
 				];
 				ipc = "off";
