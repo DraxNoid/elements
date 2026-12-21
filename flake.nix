@@ -13,9 +13,12 @@
 			url = "github:nix-community/home-manager/release-26.11";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
-		hyprland.url = "github:hyprwm/Hyprland";
     minegrub-theme.url = "github:Lxtharia/minegrub-theme";
-    catppuccin.url = "github:catppuccin/nix";
+		catppuccin = {
+			# Release branch matching the nixpkgs release.
+			url = "github:catppuccin/nix/release-26.11";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
 		zen-browser = {
 			url = "github:0xc000022070/zen-browser-flake/beta";
 			inputs ={
