@@ -25,7 +25,7 @@
         configurationLimit = 25;
       };
     };
-    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-x86_64-v3;
   };
 
   nixpkgs.overlays = [ self.inputs.nix-cachyos-kernel.overlays.pinned ];

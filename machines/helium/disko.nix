@@ -1,7 +1,7 @@
 {
   disko.devices.disk.main = {
     name = "main-afadada3-f8ba-48ba-904f-f1cfa6f302fd";
-    device = "/dev/nvme0n1";
+    device = "/dev/disk/by-id/nvme-PNY_CS3030_500GB_SSD_PNY0720003924010CCF9";
     type = "disk";
     content = {
       type = "gpt";
