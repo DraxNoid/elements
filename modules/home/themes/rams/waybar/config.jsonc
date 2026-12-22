@@ -9,7 +9,7 @@
     "gtk-layer-shell": true,
     "height": 32,
     "spacing": 0,
-    "modules-left": ["hyprland/workspaces", "hyprland/window"],
+    "modules-left": ["hyprland/workspaces"],
     "modules-center": ["clock"],
     "modules-right": [
         "tray",
@@ -26,14 +26,9 @@
         "on-click": "activate",
         "format": "{name}"
     },
-    "hyprland/window": {
-        "format": "{}",
-        "max-length": 60,
-        "separate-outputs": true
-    },
     "clock": {
-        "format": "<span foreground='#8A8780' letter_spacing='1200' size='small'>{:%a %d %b}</span>   {:%H:%M}",
-        "format-alt": "<span foreground='#8A8780' letter_spacing='1200' size='small'>{:%A %d %B %Y}</span>   {:%H:%M:%S}",
+        "format": "<span foreground='#8A8780' letter_spacing='1200' size='small'>{0:%a %d %b}</span>   {0:%H:%M}",
+        "format-alt": "<span foreground='#8A8780' letter_spacing='1200' size='small'>{0:%A %d %B %Y}</span>   {0:%H:%M:%S}",
         "interval": 1,
         "tooltip-format": "<tt><small>{calendar}</small></tt>",
         "calendar": {

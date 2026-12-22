@@ -42,6 +42,8 @@ in
       kvantum.enable = false;
       qt5ct.enable = false;
       gtk.icon.enable = false;
+      fish.enable = false;
+      starship.enable = false;
     };
 
     # The terminal programs catppuccin still themes (fish, starship, lazygit,
@@ -79,6 +81,53 @@ in
       enable = true;
       platformTheme.name = "gtk3";
     };
+
+    # Starship's config names catppuccin colours (surface0, mauve, maroon,
+    # peach); this palette gives those names Rams values: grey frame and
+    # user, black directory, orange git branch.
+    programs.starship.settings = {
+      palette = lib.mkForce "rams";
+      palettes.rams = {
+        surface0 = "#${palette.label}";
+        mauve = "#${palette.label}";
+        maroon = "#${palette.ink}";
+        peach = "#C24A08";
+        red = "#B3261A";
+        green = "#4A7136";
+        yellow = "#9A5E00";
+        blue = "#2D5A86";
+      };
+    };
+
+    # Fish highlighting in the manner of yui: commands bold, arguments plain,
+    # the few operators in orange, comments and suggestions in grey.
+    programs.fish.interactiveShellInit = lib.mkAfter ''
+      set -g fish_color_normal ${palette.ink}
+      set -g fish_color_command ${palette.ink} --bold
+      set -g fish_color_keyword ${palette.ink} --bold
+      set -g fish_color_param ${palette.ink}
+      set -g fish_color_option 6F6C66
+      set -g fish_color_quote 4A7136
+      set -g fish_color_escape 2B7270
+      set -g fish_color_redirection C24A08
+      set -g fish_color_end C24A08
+      set -g fish_color_operator C24A08
+      set -g fish_color_error B3261A
+      set -g fish_color_cancel B3261A
+      set -g fish_color_comment ${palette.label}
+      set -g fish_color_autosuggestion A8A49C
+      set -g fish_color_valid_path --underline
+      set -g fish_color_cwd ${palette.ink}
+      set -g fish_color_user ${palette.label}
+      set -g fish_color_host ${palette.ink}
+      set -g fish_color_selection --background=D6D2CA
+      set -g fish_color_search_match --background=${palette.body}
+      set -g fish_pager_color_prefix C24A08 --bold
+      set -g fish_pager_color_completion ${palette.ink}
+      set -g fish_pager_color_description ${palette.label}
+      set -g fish_pager_color_progress ${palette.label}
+      set -g fish_pager_color_selected_background --background=${palette.body}
+    '';
 
     # The terminal as a printed panel: dark type on warm paper, orange cursor.
     programs.ghostty = {
