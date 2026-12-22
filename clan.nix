@@ -76,6 +76,8 @@
       roles.server.settings.authorizedKeys = {
         "personal" =
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPdCUyhr82d1p0hTCOBNa4jUMh19M9X43t3T2zJJaMdZ personal-github";
+        "beryllium" =
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEwjFn/n+q2hKi+5VRybRTDAYQ16mipCdnE8iwDn+Mp1 deuterium@beryllium";
       };
     };
 
