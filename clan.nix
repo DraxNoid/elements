@@ -18,6 +18,12 @@
         "desktop"
       ];
     };
+    boron = {
+      tags = [
+        "nixos"
+        "htpc"
+      ];
+    };
     installer = {
       tags = [ ];
     };
@@ -52,6 +58,15 @@
       roles.default.extraModules = [ ./modules/nixos/server.nix ];
     };
 
+    htpc = {
+      module = {
+        name = "importer";
+        input = "clan-core";
+      };
+      roles.default.tags.htpc = { };
+      roles.default.extraModules = [ ./modules/nixos/htpc.nix ];
+    };
+
     sshd = {
       module = {
         name = "sshd";
@@ -72,6 +87,7 @@
       roles.default.tags = {
         server = { };
         desktop = { };
+        htpc = { };
       };
       roles.default.settings = {
         user = "root";
@@ -118,6 +134,26 @@
       };
     };
 
+    deuterium-htpc-user = {
+      module = {
+        name = "users";
+        input = "clan-core";
+      };
+
+      roles.default.tags.htpc = { };
+      roles.default.extraModules = [ ./users/deuterium/htpc.nix ];
+      roles.default.settings = {
+        user = "deuterium";
+        groups = [
+          "wheel"
+          "networkmanager"
+          "video"
+          "audio"
+          "input"
+        ];
+      };
+    };
+
     # Docs: https://docs.clan.lol/services/official/zerotier/
     # The lines below will define a zerotier network and add all machines as 'peer' to it.
     # !!! Manual steps required:
@@ -132,6 +168,7 @@
       roles.peer.tags = {
         server = { };
         desktop = { };
+        htpc = { };
       };
     };
 
@@ -142,6 +179,7 @@
       roles.server.tags = {
         server = { };
         desktop = { };
+        htpc = { };
       };
     };
 
