@@ -18,6 +18,9 @@
         "desktop"
       ];
     };
+    installer = {
+      tags = [ ];
+    };
   };
 
   # Docs: See https://docs.clan.lol/services/definition/
@@ -66,7 +69,10 @@
         name = "users";
         input = "clan-core";
       };
-      roles.default.tags.all = { };
+      roles.default.tags = {
+        server = { };
+        desktop = { };
+      };
       roles.default.settings = {
         user = "root";
         prompt = false;
@@ -123,15 +129,31 @@
       # Deploy this machine first to create the network secrets
       roles.controller.machines."hydrogen" = { };
       # Peers of the network
-      # tags.all means 'all machines' will joined
-      roles.peer.tags.all = { };
+      roles.peer.tags = {
+        server = { };
+        desktop = { };
+      };
     };
 
     # Docs: https://docs.clan.lol/services/official/tor/
     # Tor network provides secure, anonymous connections to your machines
     # All machines will be accessible via Tor as a fallback connection method
     tor = {
-      roles.server.tags.nixos = { };
+      roles.server.tags = {
+        server = { };
+        desktop = { };
+      };
+    };
+
+    wifi = {
+      module = {
+        name = "wifi";
+        input = "clan-core";
+      };
+      roles.default.machines.installer.settings.networks.home = {
+        keyMgmt = "sae";
+        autoConnect = true;
+      };
     };
   };
 
