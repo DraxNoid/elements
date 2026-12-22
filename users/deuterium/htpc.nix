@@ -11,6 +11,24 @@
     # HDR only while a fullscreen app asks for it (HDR video in Jellyfin).
     wayland.windowManager.hyprland.settings.config.render.cm_auto_hdr = 1;
 
+    # jellyfin-desktop renders video inside its Qt window as 8-bit SDR, so it
+    # can't output HDR. This shim makes boron a cast target in Jellyfin and
+    # plays in mpv's own fullscreen window, which tells Hyprland the video's
+    # colour space so HDR video switches the TV to HDR.
+    services.jellyfin-mpv-shim = {
+      enable = true;
+      settings = {
+        player_name = "boron";
+        fullscreen = true;
+      };
+      mpvConfig = {
+        vo = "gpu-next";
+        gpu-api = "vulkan";
+        hwdec = "vaapi";
+        target-colorspace-hint = "yes";
+      };
+    };
+
     elements = {
       # The TV has no backlight to control.
       brightnessctl.enable = false;
