@@ -74,6 +74,10 @@ in
     xpadneo.enable = true;
   };
 
+  # Bluetooth dongles (boron's CSR8510 clone in particular) often fail to wake
+  # from USB autosuspend, which drops connected mice and controllers.
+  boot.kernelParams = [ "btusb.enable_autosuspend=n" ];
+
   # Audio
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
