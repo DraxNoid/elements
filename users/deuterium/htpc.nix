@@ -20,12 +20,22 @@
       settings = {
         player_name = "boron";
         fullscreen = true;
+        # Sound goes out of the analog jack, which can't take bitstreamed
+        # surround.
+        audio_passthrough_ac3 = false;
+        audio_passthrough_eac3 = false;
+        audio_passthrough_dts = false;
+        audio_passthrough_dts_hd = false;
+        audio_passthrough_truehd = false;
       };
       mpvConfig = {
         vo = "gpu-next";
         gpu-api = "vulkan";
         hwdec = "vaapi";
         target-colorspace-hint = "yes";
+        # Downmix surround tracks (including the dialogue in the centre
+        # channel) for the stereo analog output.
+        audio-channels = "stereo";
       };
     };
 
