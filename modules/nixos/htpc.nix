@@ -42,6 +42,11 @@ in
 
   services.desktopManager.gnome.enable = true;
 
+  # GNOME restarts the user D-Bus when its session ends. steamos-manager keeps
+  # running without a bus, and the way back to gaming mode then hangs on jobs
+  # waiting for it. Restart it together with D-Bus.
+  systemd.user.services.steamos-manager.unitConfig.PartOf = [ "dbus.service" ];
+
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
