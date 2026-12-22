@@ -47,6 +47,11 @@ in
   # waiting for it. Restart it together with D-Bus.
   systemd.user.services.steamos-manager.unitConfig.PartOf = [ "dbus.service" ];
 
+  # GNOME leaves window decorations to the app, and Qt's own fallback looks
+  # out of place. Give Qt apps (jellyfin-desktop) GNOME-style title bars.
+  environment.profileRelativeSessionVariables.QT_PLUGIN_PATH = [ "/lib/qt-6/plugins" ];
+  environment.sessionVariables.QT_WAYLAND_DECORATION = "adwaita";
+
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
@@ -83,6 +88,7 @@ in
 
   environment.systemPackages = with pkgs; [
     firefox
+    qadwaitadecorations-qt6
     vim
     git
   ];
