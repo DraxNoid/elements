@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   # Networking
   networking = {
@@ -9,12 +9,10 @@
       wifi.scanRandMacAddress = true;
       ethernet.macAddress = "stable";
     };
-    # Quad9: non-profit, no logging, blocks malware domains; queried over TLS.
+    # All DNS goes to AdGuard Home on hydrogen over ZeroTier (encrypted tunnel);
+    # hydrogen forwards to Quad9 over DoH/DoT.
     nameservers = [
-      "9.9.9.9#dns.quad9.net"
-      "149.112.112.112#dns.quad9.net"
-      "2620:fe::fe#dns.quad9.net"
-      "2620:fe::9#dns.quad9.net"
+      (lib.fileContents ../../vars/shared/zerotier-ip-hydrogen-zerotier/ip/value)
     ];
     firewall.allowedTCPPorts = [ 5353 ];
   };
@@ -22,8 +20,10 @@
   services.resolved = {
     enable = true;
     settings.Resolve = {
-      DNSSEC = "true";
-      DNSOverTLS = "true";
+      # Quad9 validates DNSSEC upstream; validating again here breaks on AdGuard's blocked answers.
+      DNSSEC = "false";
+      # The ZeroTier hop is already encrypted, and AdGuard has no TLS certificate.
+      DNSOverTLS = "false";
       Domains = [ "~." ];
       # Empty, so resolved never falls back to its built-in servers.
       FallbackDNS = [ ];

@@ -13,6 +13,7 @@
 
   options.elements = {
     zen-browser.enable = lib.mkEnableOption "enables zen browser";
+    zen-browser.systemDns = lib.mkEnableOption "use the system resolver (e.g. AdGuard on hydrogen) instead of Zen's own DoH to Quad9";
   };
 
   config = lib.mkIf config.elements.zen-browser.enable {
@@ -73,7 +74,7 @@
             Locked = true;
           };
           DNSOverHTTPS = {
-            Enabled = true;
+            Enabled = !config.elements.zen-browser.systemDns;
             ProviderURL = "https://dns.quad9.net/dns-query";
             Fallback = false;
             Locked = true;
