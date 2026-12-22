@@ -28,5 +28,12 @@
       zellij.enable = false;
       claude-code.enable = false;
     };
+
+    # Pin the media apps to the GNOME dock.
+    dconf.settings."org/gnome/shell".favorite-apps = [
+      "zen-beta.desktop"
+      "org.jellyfin.JellyfinDesktop.desktop"
+      "spotify.desktop"
+    ];
   };
 }
