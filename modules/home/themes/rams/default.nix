@@ -234,12 +234,11 @@ in
           speed = 3;
           bezier = "rams";
         }
+        # Switching workspace is instant: the new one is simply there, as a
+        # switch on a Braun set changes its state without ceremony.
         {
           leaf = "workspaces";
-          enabled = true;
-          speed = 3;
-          bezier = "rams";
-          style = "fade";
+          enabled = false;
         }
       ];
     };
