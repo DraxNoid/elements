@@ -3,16 +3,16 @@
   imports = [ inputs.jovian.nixosModules.default ];
 
   # Boot straight into Steam Big Picture (gamescope, HDR capable).
-  # "Switch to Desktop" in Steam drops into Plasma, which has the most mature
-  # HDR support on Linux.
+  # "Switch to Desktop" in Steam drops into GNOME, which has an HDR toggle and
+  # a couch-friendly UI with an on-screen keyboard.
   jovian.steam = {
     enable = true;
     autoStart = true;
     user = "deuterium";
-    desktopSession = "plasma";
+    desktopSession = "gnome";
   };
 
-  services.desktopManager.plasma6.enable = true;
+  services.desktopManager.gnome.enable = true;
 
   programs.steam = {
     enable = true;
