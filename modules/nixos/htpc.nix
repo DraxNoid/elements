@@ -77,7 +77,6 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    jellyfin-desktop
     firefox
     vim
     git

@@ -1,5 +1,5 @@
-# Minimal home-manager profile for the HTPC: shell basics only, no Hyprland or
-# desktop applications.
+# Minimal home-manager profile for the HTPC: shell basics and a few media
+# apps, no Hyprland or development tools.
 { lib, ... }:
 {
   imports = [ ../../modules/nixos/home-manager.nix ];
@@ -10,15 +10,14 @@
     elements = {
       hyprland-de.enable = false;
 
-      zen-browser.enable = false;
+      zen-browser.enable = true;
       vscode.enable = false;
       rofi.enable = false;
       hyprshot.enable = false;
-      spotify.enable = false;
+      spotify.enable = true;
       orca-slicer.enable = false;
       discord.enable = false;
-      # jellyfin-desktop is installed system-wide by the htpc module.
-      jellyfin.enable = false;
+      jellyfin.enable = true;
 
       ghostty.enable = false;
       tmux.enable = false;
