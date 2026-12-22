@@ -146,6 +146,7 @@
       roles.default.extraModules = [ ./users/deuterium/htpc.nix ];
       roles.default.settings = {
         user = "deuterium";
+        prompt = true;
         groups = [
           "wheel"
           "networkmanager"
