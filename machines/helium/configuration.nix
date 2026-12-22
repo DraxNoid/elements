@@ -1,4 +1,3 @@
-# helium: Lenovo laptop (desktop role, see modules/nixos/desktop.nix).
 { self, pkgs, ... }:
 {
   imports = [
@@ -8,7 +7,6 @@
 
   clan.core.deployment.requireExplicitUpdate = true;
 
-  # Boot (GRUB with os-prober: this laptop dual-boots)
   boot = {
     loader = {
       systemd-boot.enable = false;
@@ -24,14 +22,12 @@
         enable = true;
         efiSupport = true;
         device = "nodev";
-        useOSProber = true;
         configurationLimit = 25;
       };
     };
     kernelPackages = pkgs.linuxPackages_latest;
   };
 
-  # Log straight into the desktop as deuterium.
   services.displayManager.autoLogin = {
     enable = true;
     user = "deuterium";
@@ -41,6 +37,5 @@
     "autovt@tty1".enable = false;
   };
 
-  # This laptop was first installed with NixOS 24.05.
-  system.stateVersion = "24.05";
+  system.stateVersion = "26.11";
 }
