@@ -130,6 +130,7 @@ in
     '';
 
     # The terminal as a printed panel: dark type on warm paper, orange cursor.
+    # Background and text are yui_light's, so Neovim fills the window seamlessly.
     programs.ghostty = {
       settings = {
         theme = "rams";
@@ -141,12 +142,12 @@ in
         cursor-style-blink = false;
       };
       themes.rams = {
-        background = palette.paper;
-        foreground = palette.ink;
+        background = "F1EDED";
+        foreground = "3D3C44";
         cursor-color = palette.signal;
         cursor-text = "FFFFFF";
         selection-background = "D6D2CA";
-        selection-foreground = palette.ink;
+        selection-foreground = "3D3C44";
         palette = [
           "0=#1E1E1E"
           "1=#B3261A"
