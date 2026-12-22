@@ -29,6 +29,17 @@
       };
     };
 
+    # Only run it on the Hyprland desktop: in gaming mode its window would
+    # cover Steam. Its browser lives on workspace 2.
+    systemd.user.services.jellyfin-mpv-shim = {
+      Unit.After = lib.mkForce [ "hyprland-session.target" ];
+      Unit.PartOf = lib.mkForce [ "hyprland-session.target" ];
+      Install.WantedBy = lib.mkForce [ "hyprland-session.target" ];
+    };
+    wayland.windowManager.hyprland.extraConfig = ''
+      hl.window_rule({ name = "jellyfin-mpv-shim", match = { class = "^(com\\.github\\.iwalton3\\.jellyfin-mpv-shim)$" }, workspace = "2 silent" })
+    '';
+
     elements = {
       # The TV has no backlight to control.
       brightnessctl.enable = false;
@@ -47,10 +58,6 @@
             workspace = "1 silent";
           }
           {
-            exec = "\"jellyfin-desktop\"";
-            workspace = "2 silent";
-          }
-          {
             exec = "\"spotify\"";
             workspace = "3 silent";
           }
@@ -62,7 +69,8 @@
       spotify.enable = true;
       orca-slicer.enable = false;
       discord.enable = false;
-      jellyfin.enable = true;
+      # Replaced by jellyfin-mpv-shim, which can play HDR.
+      jellyfin.enable = false;
 
       tmux.enable = false;
       gh.enable = false;
