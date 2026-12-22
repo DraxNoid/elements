@@ -10,7 +10,7 @@
       enable = true;
       enableFishIntegration = lib.mkIf config.elements.fish.enable true;
       settings = {
-        command = "fish";
+        command = if config.elements.zellij.enable then "zellij" else "fish";
       };
     };
   };
