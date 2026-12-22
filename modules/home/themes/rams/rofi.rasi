@@ -1,30 +1,42 @@
-/* The launcher as a plain panel: one field, one list, one selected row. */
+/* Launcher A, "Index": one field, a plain list, the selected row in solid
+   black with an orange mark, and the keys printed along the bottom. */
+
+configuration {
+    modi: "drun,run,window";
+    show-icons: false;
+    display-drun: "OPEN";
+    display-run: "RUN";
+    display-window: "WINDOW";
+    drun-display-format: "{name}<span alpha='55%' size='small'>  {generic}</span>";
+    markup-rows: true;
+    kb-element-next: "";
+    kb-element-prev: "";
+    kb-row-tab: "";
+    kb-mode-next: "Tab,Shift+Right,Control+Tab";
+    kb-mode-previous: "ISO_Left_Tab,Shift+Left,Control+ISO_Left_Tab";
+}
+
 * {
     paper: #EDEBE6;
-    body: #E4E1DB;
     line: #CBC7BF;
-    label: #8A8780;
+    label: #6F6C66;
     ink: #1E1E1E;
+    inverse: #F7F6F3;
     signal: #EF5B0C;
 
     font: "Inter 12";
     background-color: transparent;
     text-color: @ink;
+    border-color: @line;
     margin: 0;
     padding: 0;
     spacing: 0;
 }
 
-configuration {
-    show-icons: true;
-    display-drun: "OPEN";
-    display-run: "RUN";
-    display-window: "WINDOW";
-    drun-display-format: "{name}";
-}
-
 window {
-    width: 560px;
+    width: 520px;
+    height: 430px;
+    padding: 0;
     background-color: @paper;
     border: 1px;
     border-color: @line;
@@ -32,65 +44,115 @@ window {
 }
 
 mainbox {
-    children: [ inputbar, listview ];
+    padding: 0;
+    children: [ inputbar, message, listview, box-keys ];
 }
 
 inputbar {
-    padding: 16px 18px;
+    expand: false;
+    padding: 18px 20px;
     spacing: 14px;
     border: 0 0 1px 0;
-    border-color: @line;
-    children: [ prompt, entry ];
+    children: [ prompt, entry, num-filtered-rows, textbox-of, num-rows ];
 }
 
 prompt {
+    font: "Inter SemiBold 8";
     text-color: @label;
-    font: "Inter SemiBold 9";
     vertical-align: 0.5;
 }
 
 entry {
-    placeholder: "Type to search";
-    placeholder-color: @label;
+    font: "Inter 13";
+    placeholder: "";
     cursor-color: @signal;
+    cursor-width: 2px;
     vertical-align: 0.5;
+}
+
+num-filtered-rows,
+textbox-of,
+num-rows {
+    font: "Inter 9";
+    text-color: @label;
+    vertical-align: 0.5;
+    expand: false;
+}
+
+textbox-of {
+    content: "of";
+    padding: 0 4px;
 }
 
 listview {
-    lines: 8;
-    padding: 8px;
+    padding: 6px 0;
+    expand: true;
     fixed-height: false;
     scrollbar: false;
+    dynamic: true;
+    border: 0;
 }
 
 element {
-    padding: 9px 12px;
-    spacing: 12px;
-    border-radius: 6px;
-}
-
-element selected {
-    background-color: @body;
+    padding: 12px 20px 12px 17px;
+    spacing: 14px;
     border: 0 0 0 3px;
-    border-color: @signal;
+    border-color: transparent;
 }
 
-element-icon {
-    size: 20px;
-    vertical-align: 0.5;
+element normal.normal,
+element alternate.normal,
+element normal.active,
+element alternate.active,
+element normal.urgent,
+element alternate.urgent {
+    background-color: transparent;
+    text-color: @ink;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @ink;
+    text-color: @inverse;
+    border-color: @signal;
 }
 
 element-text {
     text-color: inherit;
+    highlight: bold;
+    expand: true;
     vertical-align: 0.5;
 }
 
 message {
-    padding: 12px 18px;
-    border: 1px 0 0 0;
-    border-color: @line;
+    padding: 12px 20px;
+    border: 0 0 1px 0;
 }
 
 textbox {
     text-color: @label;
 }
+
+box-keys {
+    expand: false;
+    orientation: horizontal;
+    padding: 12px 20px;
+    spacing: 20px;
+    border: 1px 0 0 0;
+    children: [ textbox-open, textbox-jump, textbox-mode, textbox-esc ];
+}
+
+textbox-open,
+textbox-jump,
+textbox-mode,
+textbox-esc {
+    font: "Inter SemiBold 7.5";
+    text-color: @label;
+    expand: false;
+}
+
+textbox-open { content: "↵  OPEN"; }
+textbox-jump { content: "↑↓  SELECT"; }
+textbox-mode { content: "TAB  MODE"; }
+textbox-esc { content: "ESC"; expand: true; horizontal-align: 1; }
