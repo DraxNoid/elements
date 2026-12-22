@@ -1,12 +1,19 @@
-{ pkgs, ... }:
+{ self, pkgs, ... }:
 {
   clan.core.deployment.requireExplicitUpdate = true;
 
   # Boot loader (GRUB, EFI) is set up in disko.nix.
   boot = {
-    # Newest kernel for the latest amdgpu, HDR and controller drivers.
-    kernelPackages = pkgs.linuxPackages_latest;
+    # CachyOS kernel, as on beryllium. The i5-4460 (Haswell) supports x86-64-v3.
+    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-x86_64-v3;
     loader.grub.configurationLimit = 10;
+  };
+
+  nixpkgs.overlays = [ self.inputs.nix-cachyos-kernel.overlays.pinned ];
+
+  nix.settings = {
+    extra-substituters = [ "https://cache.lantian.pub/lantian" ];
+    extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
   };
 
   # The onboard analog output picks up electrical noise from inside the case,
