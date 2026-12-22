@@ -9,12 +9,33 @@
       wifi.scanRandMacAddress = true;
       ethernet.macAddress = "stable";
     };
-    # All DNS goes to AdGuard Home on hydrogen over ZeroTier (encrypted tunnel);
-    # hydrogen forwards to Quad9 over DoH/DoT.
-    nameservers = [
-      (lib.fileContents ../../vars/shared/zerotier-ip-hydrogen-zerotier/ip/value)
-    ];
+    # resolved hands everything to the local dnsproxy below.
+    nameservers = [ "127.0.0.1:5335" ];
     firewall.allowedTCPPorts = [ 5353 ];
+  };
+
+  # Local forwarder: ask AdGuard Home on hydrogen (over the encrypted ZeroTier
+  # tunnel) first; if it doesn't answer in time, ask Quad9 over DoH instead.
+  # Decided per query, so ad blocking returns as soon as hydrogen is back.
+  services.dnsproxy = {
+    enable = true;
+    settings = {
+      listen-addrs = [ "127.0.0.1" ];
+      listen-ports = [ 5335 ];
+      upstream = [
+        "[${lib.fileContents ../../vars/shared/zerotier-ip-hydrogen-zerotier/ip/value}]:53"
+      ];
+      fallback = [
+        "https://dns.quad9.net/dns-query"
+        "tls://dns.quad9.net"
+      ];
+      bootstrap = [
+        "9.9.9.9:53"
+        "149.112.112.112:53"
+      ];
+      timeout = "2s";
+      cache = true;
+    };
   };
 
   services.resolved = {
@@ -22,7 +43,7 @@
     settings.Resolve = {
       # Quad9 validates DNSSEC upstream; validating again here breaks on AdGuard's blocked answers.
       DNSSEC = "false";
-      # The ZeroTier hop is already encrypted, and AdGuard has no TLS certificate.
+      # Only talks to dnsproxy on localhost, which does the encrypting.
       DNSOverTLS = "false";
       Domains = [ "~." ];
       # Empty, so resolved never falls back to its built-in servers.
