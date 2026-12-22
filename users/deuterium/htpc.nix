@@ -7,6 +7,10 @@
   home-manager.users.deuterium = {
     imports = [ ./home.nix ];
 
+    # Keep the desktop in SDR, where colours look right, and switch the TV to
+    # HDR only while a fullscreen app asks for it (HDR video in Jellyfin).
+    wayland.windowManager.hyprland.settings.config.render.cm_auto_hdr = 1;
+
     elements = {
       # The TV has no backlight to control.
       brightnessctl.enable = false;
@@ -17,7 +21,6 @@
           mode = "3840x2160@60";
           position = "0x0";
           scale = 2;
-          cm = "hdr";
           bitdepth = 10;
         };
         autostartApps = [
