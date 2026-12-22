@@ -2,10 +2,19 @@
 {
   # Networking
   networking = {
-    networkmanager.enable = true;
+    networkmanager = {
+      enable = true;
+      # A different MAC per network (stable on each, so captive portals still work).
+      wifi.macAddress = "stable";
+      wifi.scanRandMacAddress = true;
+      ethernet.macAddress = "stable";
+    };
+    # Quad9: non-profit, no logging, blocks malware domains; queried over TLS.
     nameservers = [
-      "1.1.1.1#one.one.one.one"
-      "1.0.0.1#one.one.one.one"
+      "9.9.9.9#dns.quad9.net"
+      "149.112.112.112#dns.quad9.net"
+      "2620:fe::fe#dns.quad9.net"
+      "2620:fe::9#dns.quad9.net"
     ];
     firewall.allowedTCPPorts = [ 5353 ];
   };
@@ -16,10 +25,9 @@
       DNSSEC = "true";
       DNSOverTLS = "true";
       Domains = [ "~." ];
-      FallbackDNS = [
-        "1.1.1.1#one.one.one.one"
-        "1.0.0.1#one.one.one.one"
-      ];
+      # Empty, so resolved never falls back to its built-in servers.
+      FallbackDNS = [ ];
+      LLMNR = "false";
     };
   };
 

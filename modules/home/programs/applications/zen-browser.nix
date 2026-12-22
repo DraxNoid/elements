@@ -64,15 +64,31 @@
             Fingerprinting = true;
           };
           SanitizeOnShutdown = {
-            FormData = true;
             Cache = true;
+            Cookies = true;
+            FormData = true;
+            History = true;
+            Sessions = true;
+            OfflineApps = true;
+            Locked = true;
+          };
+          DNSOverHTTPS = {
+            Enabled = true;
+            ProviderURL = "https://dns.quad9.net/dns-query";
+            Fallback = false;
+            Locked = true;
+            # Clan machine names and mDNS still go through the system resolver.
+            ExcludedDomains = [
+              "elements.internal"
+              "local"
+            ];
           };
           ExtensionSettings = mkExtensionSettings {
             "{446900e4-71c2-419f-a6a7-df9c091e268b}" = mkExtensionEntry {
               id = "bitwarden-password-manager";
               pinned = true;
             };
-            "firefox@ghostery.com" = "ghostery";
+            "uBlock0@raymondhill.net" = "ublock-origin";
             "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium";
           };
           Preferences = mkLockedAttrs {
@@ -88,12 +104,14 @@
             "privacy.resistFingerprinting.randomization.daily_reset.private.enabled" = true;
             "privacy.resistFingerprinting.block_mozAddonManager" = true;
             "privacy.spoof_english" = 1;
-            "privacy.firstparty.isolate" = true;
             "network.cookie.cookieBehavior" = 5;
             "dom.battery.enabled" = false;
             "gfx.webrender.all" = true;
             "network.http.http3.enabled" = true;
             "network.socket.ip_addr_any.disabled" = true;
+            # Keep WebRTC (video calls) working without leaking the local IP.
+            "media.peerconnection.ice.default_address_only" = true;
+            "media.peerconnection.ice.no_host" = true;
           };
         };
     };
