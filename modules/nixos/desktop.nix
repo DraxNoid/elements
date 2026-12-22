@@ -51,8 +51,22 @@
       samba
       xdg-desktop-portal
       xdg-desktop-portal-gtk
+
+      # `burner`: a throwaway Mullvad Browser in a firejail sandbox. Its home is a
+      # tmpfs, so it can't see your files and nothing it stores survives closing it.
+      (writeShellApplication {
+        name = "burner";
+        text = ''
+          exec /run/wrappers/bin/firejail \
+            --private \
+            --private-tmp \
+            ${lib.getExe mullvad-browser} --new-instance "$@"
+        '';
+      })
     ];
   };
+
+  programs.firejail.enable = true;
 
   # Services
   services = {
