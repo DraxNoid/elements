@@ -1,11 +1,66 @@
 { lib, config, ... }:
 
+let
+  cfg = config.elements.hyprland;
+
+  autostartApp =
+    app:
+    if app.workspace == null then
+      "hl.exec_cmd(${app.exec})"
+    else
+      "hl.exec_cmd(${app.exec}, { workspace = \"${app.workspace}\" })";
+in
 {
-  options.elements = {
-    hyprland.enable = lib.mkEnableOption "enables hyprland";
+  options.elements.hyprland = {
+    enable = lib.mkEnableOption "enables hyprland";
+
+    monitor = lib.mkOption {
+      type = lib.types.attrs;
+      default = {
+        output = "eDP-1";
+        mode = "1920x1080@60";
+        position = "0x0";
+        scale = 1;
+      };
+      description = "The hl.monitor rule for the machine's display.";
+    };
+
+    autostartApps = lib.mkOption {
+      type = lib.types.listOf (
+        lib.types.submodule {
+          options = {
+            exec = lib.mkOption {
+              type = lib.types.str;
+              description = "Lua expression for the command: a quoted string or a variable such as browser.";
+            };
+            workspace = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Workspace to open it on, e.g. \"1 silent\".";
+            };
+          };
+        }
+      );
+      default = [
+        {
+          exec = "browser";
+          workspace = "1 silent";
+        }
+        {
+          exec = "terminal";
+          workspace = "2";
+        }
+        {
+          exec = "\"spotify\"";
+          workspace = "3 silent";
+        }
+        { exec = "\"discord\""; }
+      ];
+      description = "Applications started with Hyprland, after the session daemons.";
+    };
   };
 
-  config = lib.mkIf config.elements.hyprland.enable {
+  config = lib.mkIf cfg.enable {
     wayland.windowManager.hyprland = {
       enable = true;
 
@@ -30,12 +85,7 @@
           _var = "rofi -show drun";
         };
 
-        monitor = {
-          output = "eDP-1";
-          mode = "1920x1080@60";
-          position = "0x0";
-          scale = 1;
-        };
+        monitor = cfg.monitor;
 
         env = [
           {
@@ -210,10 +260,7 @@
             hl.exec_cmd("waybar")
             hl.exec_cmd("hyprpaper")
             hl.exec_cmd("mako")
-            hl.exec_cmd(browser, { workspace = "1 silent" })
-            hl.exec_cmd(terminal, { workspace = "2" })
-            hl.exec_cmd("spotify", { workspace = "3 silent" })
-            hl.exec_cmd("discord")
+            ${lib.concatMapStringsSep "\n    " autostartApp cfg.autostartApps}
             hl.exec_cmd("wl-clip-persist --clipboard regular")
             hl.exec_cmd("clipse -listen")
         end)
