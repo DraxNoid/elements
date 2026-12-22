@@ -13,6 +13,7 @@
     ./orca-slicer.nix
     ./discord.nix
     ./jellyfin.nix
+    ./mission-center.nix
   ];
 
   config = {
@@ -24,6 +25,7 @@
     elements.orca-slicer.enable = lib.mkDefault true;
     elements.discord.enable = lib.mkDefault true;
     elements.jellyfin.enable = lib.mkDefault true;
+    elements.mission-center.enable = lib.mkDefault true;
 
     elements.shared.browser = if config.elements.zen-browser.enable then "zen-beta" else "";
   };

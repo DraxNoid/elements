@@ -281,6 +281,7 @@ in
         hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
         hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
         hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(terminal .. " -e 'clipse'", { float = true }))
+        ${lib.optionalString config.elements.mission-center.enable ''hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))''}
 
         -- screenshot
         hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m window"))
