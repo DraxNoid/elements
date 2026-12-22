@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <!-- Speaker-grille perforations, as on a Braun radio. -->
+  <defs>
+    <pattern id="grille" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="2.6" fill="#CEC9C0"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="#E4E1DB"/>
+  <rect x="1428" y="700" width="364" height="252" fill="url(#grille)"/>
+  <!-- The one point of colour: a power light. -->
+  <circle cx="1435" cy="676" r="5" fill="#EF5B0C"/>
+</svg>

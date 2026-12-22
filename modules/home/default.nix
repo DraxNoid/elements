@@ -2,6 +2,7 @@
   imports = [
     ./desktop-environments
     ./programs
+    ./themes/rams
   ];
 
   options.elements.shared = lib.mkOption {

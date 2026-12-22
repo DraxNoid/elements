@@ -4,5 +4,7 @@
 
   home-manager.users.deuterium = {
     imports = [ ./home.nix ];
+
+    elements.rams.enable = true;
   };
 }

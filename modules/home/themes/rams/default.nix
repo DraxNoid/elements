@@ -1,0 +1,217 @@
+# A desktop after Dieter Rams' Braun work: warm greys, black type, one orange
+# signal colour, Inter in place of Akzidenz-Grotesk, nothing that moves or
+# glows without a reason. "Less, but better."
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
+
+let
+  palette = {
+    paper = "EDEBE6"; # bar, launcher, notifications
+    body = "E4E1DB"; # wallpaper, selected rows
+    line = "CBC7BF"; # hairlines, inactive borders
+    label = "8A8780"; # printed labels
+    ink = "1E1E1E"; # text, focused border
+    signal = "EF5B0C"; # Braun orange: active and attention
+    alarm = "C62D1F"; # failures
+  };
+
+  wallpaper = pkgs.runCommandLocal "rams-wallpaper.png" { nativeBuildInputs = [ pkgs.librsvg ]; } ''
+    rsvg-convert --width 3840 --height 2160 ${./wallpaper.svg} --output $out
+  '';
+in
+{
+  options.elements.rams = {
+    enable = lib.mkEnableOption "the Dieter Rams desktop theme";
+  };
+
+  config = lib.mkIf config.elements.rams.enable {
+    home.packages = [ pkgs.inter ];
+
+    # These ports would layer catppuccin's colours over the ones set here.
+    catppuccin = {
+      hyprland.enable = false;
+      hyprlock.enable = false;
+      mako.enable = false;
+      waybar.enable = false;
+      rofi.enable = false;
+    };
+
+    elements.waybar.configDir = ./waybar;
+
+    xdg.configFile."rofi/config.rasi".source = ./rofi.rasi;
+
+    wayland.windowManager.hyprland.settings = {
+      config = {
+        general = {
+          gaps_in = lib.mkForce 6;
+          gaps_out = lib.mkForce 12;
+          border_size = lib.mkForce 2;
+          col = lib.mkForce {
+            active_border = "rgba(${palette.ink}ff)";
+            inactive_border = "rgba(${palette.line}ff)";
+          };
+        };
+
+        decoration = {
+          rounding = lib.mkForce 6;
+          shadow = lib.mkForce {
+            enabled = true;
+            range = 14;
+            render_power = 3;
+            color = "rgba(1e1e1e1f)";
+            color_inactive = "rgba(1e1e1e0f)";
+          };
+          blur.enabled = lib.mkForce false;
+        };
+      };
+
+      # A plain ease-out: things arrive and stop, without overshoot.
+      curve = lib.mkForce {
+        _args = [
+          "rams"
+          {
+            type = "bezier";
+            points = [
+              [
+                0.2
+                0.0
+              ]
+              [
+                0.0
+                1.0
+              ]
+            ];
+          }
+        ];
+      };
+
+      animation = lib.mkForce [
+        {
+          leaf = "windows";
+          enabled = true;
+          speed = 3;
+          bezier = "rams";
+          style = "popin 96%";
+        }
+        {
+          leaf = "fade";
+          enabled = true;
+          speed = 3;
+          bezier = "rams";
+        }
+        {
+          leaf = "border";
+          enabled = true;
+          speed = 3;
+          bezier = "rams";
+        }
+        {
+          leaf = "workspaces";
+          enabled = true;
+          speed = 3;
+          bezier = "rams";
+          style = "fade";
+        }
+      ];
+    };
+
+    services.hyprpaper.settings = lib.mkForce {
+      preload = [ "${wallpaper}" ];
+      wallpaper = [
+        {
+          monitor = "";
+          path = "${wallpaper}";
+        }
+      ];
+      ipc = "off";
+    };
+
+    services.mako.settings = {
+      font = "Inter 11";
+      width = 340;
+      padding = "12,14";
+      margin = "12";
+      border-size = 1;
+      border-radius = 6;
+      background-color = "#${palette.paper}";
+      text-color = "#${palette.ink}";
+      border-color = "#${palette.line}";
+      progress-color = "over #${palette.body}";
+      icon-border-radius = 4;
+      max-icon-size = 40;
+      "urgency=critical" = {
+        border-color = "#${palette.signal}";
+        border-size = 2;
+        default-timeout = 0;
+      };
+    };
+
+    # The lock screen as a clock face.
+    programs.hyprlock.settings = lib.mkForce {
+      general = {
+        hide_cursor = true;
+      };
+
+      background = [
+        {
+          monitor = "";
+          path = "${wallpaper}";
+          color = "rgb(${palette.body})";
+          blur_passes = 0;
+        }
+      ];
+
+      label = [
+        {
+          monitor = "";
+          text = ''cmd[update:1000] date +"%H:%M"'';
+          color = "rgb(${palette.ink})";
+          font_size = 132;
+          font_family = "Inter Light";
+          position = "0, 150";
+          halign = "center";
+          valign = "center";
+        }
+        {
+          monitor = "";
+          text = ''cmd[update:60000] date +"%A  %d %B" | tr a-z A-Z'';
+          color = "rgb(${palette.label})";
+          font_size = 13;
+          font_family = "Inter SemiBold";
+          position = "0, 40";
+          halign = "center";
+          valign = "center";
+        }
+      ];
+
+      input-field = [
+        {
+          monitor = "";
+          size = "300, 46";
+          outline_thickness = 1;
+          rounding = 6;
+          dots_size = 0.22;
+          dots_spacing = 0.4;
+          dots_center = true;
+          outer_color = "rgb(${palette.line})";
+          inner_color = "rgb(${palette.paper})";
+          font_color = "rgb(${palette.ink})";
+          font_family = "Inter";
+          placeholder_text = ''<span foreground="##${palette.label}">Password</span>'';
+          fail_text = "Try again";
+          check_color = "rgb(${palette.signal})";
+          fail_color = "rgb(${palette.alarm})";
+          capslock_color = "rgb(${palette.signal})";
+          fade_on_empty = false;
+          position = "0, -60";
+          halign = "center";
+          valign = "center";
+        }
+      ];
+    };
+  };
+}

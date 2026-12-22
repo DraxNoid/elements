@@ -1,0 +1,96 @@
+/* The launcher as a plain panel: one field, one list, one selected row. */
+* {
+    paper: #EDEBE6;
+    body: #E4E1DB;
+    line: #CBC7BF;
+    label: #8A8780;
+    ink: #1E1E1E;
+    signal: #EF5B0C;
+
+    font: "Inter 12";
+    background-color: transparent;
+    text-color: @ink;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+
+configuration {
+    show-icons: true;
+    display-drun: "OPEN";
+    display-run: "RUN";
+    display-window: "WINDOW";
+    drun-display-format: "{name}";
+}
+
+window {
+    width: 560px;
+    background-color: @paper;
+    border: 1px;
+    border-color: @line;
+    border-radius: 8px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    padding: 16px 18px;
+    spacing: 14px;
+    border: 0 0 1px 0;
+    border-color: @line;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @label;
+    font: "Inter SemiBold 9";
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Type to search";
+    placeholder-color: @label;
+    cursor-color: @signal;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 8;
+    padding: 8px;
+    fixed-height: false;
+    scrollbar: false;
+}
+
+element {
+    padding: 9px 12px;
+    spacing: 12px;
+    border-radius: 6px;
+}
+
+element selected {
+    background-color: @body;
+    border: 0 0 0 3px;
+    border-color: @signal;
+}
+
+element-icon {
+    size: 20px;
+    vertical-align: 0.5;
+}
+
+element-text {
+    text-color: inherit;
+    vertical-align: 0.5;
+}
+
+message {
+    padding: 12px 18px;
+    border: 1px 0 0 0;
+    border-color: @line;
+}
+
+textbox {
+    text-color: @label;
+}

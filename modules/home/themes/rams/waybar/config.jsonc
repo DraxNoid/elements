@@ -1,0 +1,93 @@
+// Waybar laid out like the face of a Braun device: printed labels in small
+// grey capitals, values in black, colour only when something needs attention.
+{
+    "layer": "top",
+    "position": "top",
+    "mod": "dock",
+    "exclusive": true,
+    "passthrough": false,
+    "gtk-layer-shell": true,
+    "height": 32,
+    "spacing": 0,
+    "modules-left": ["hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": [
+        "tray",
+        "pulseaudio",
+        "pulseaudio#microphone",
+        "backlight",
+        "network",
+        "battery"
+    ],
+
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "on-click": "activate",
+        "format": "{name}"
+    },
+    "hyprland/window": {
+        "format": "{}",
+        "max-length": 60,
+        "separate-outputs": true
+    },
+    "clock": {
+        "format": "<span foreground='#8A8780' letter_spacing='1200' size='small'>{:%a %d %b}</span>   {:%H:%M}",
+        "format-alt": "<span foreground='#8A8780' letter_spacing='1200' size='small'>{:%A %d %B %Y}</span>   {:%H:%M:%S}",
+        "interval": 1,
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "format": {
+                "today": "<span color='#EF5B0C'><b>{}</b></span>"
+            }
+        }
+    },
+    "tray": {
+        "icon-size": 15,
+        "spacing": 10
+    },
+    "pulseaudio": {
+        "format": "<span foreground='#8A8780' letter_spacing='1200' size='small'>VOL</span> {volume}",
+        "format-muted": "<span foreground='#8A8780' letter_spacing='1200' size='small'>VOL</span> off",
+        "tooltip": false,
+        "on-click": "wpctl set-mute @DEFAULT_SINK@ toggle",
+        "on-click-right": "pavucontrol",
+        "on-scroll-up": "wpctl set-volume @DEFAULT_SINK@ 5%+ -l 1",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_SINK@ 5%-"
+    },
+    "pulseaudio#microphone": {
+        "format": "{format_source}",
+        "format-source": "<span foreground='#8A8780' letter_spacing='1200' size='small'>MIC</span> {volume}",
+        "format-source-muted": "<span foreground='#8A8780' letter_spacing='1200' size='small'>MIC</span> off",
+        "tooltip": false,
+        "on-click": "wpctl set-mute @DEFAULT_SOURCE@ toggle",
+        "on-scroll-up": "wpctl set-volume @DEFAULT_SOURCE@ 5%+ -l 1",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_SOURCE@ 5%-"
+    },
+    "backlight": {
+        "format": "<span foreground='#8A8780' letter_spacing='1200' size='small'>LUX</span> {percent}",
+        "on-scroll-up": "brightnessctl set 5%+",
+        "on-scroll-down": "brightnessctl set 5%-"
+    },
+    "network": {
+        "format-wifi": "<span foreground='#8A8780' letter_spacing='1200' size='small'>NET</span> {essid}",
+        "format-ethernet": "<span foreground='#8A8780' letter_spacing='1200' size='small'>NET</span> wired",
+        "format-linked": "<span foreground='#8A8780' letter_spacing='1200' size='small'>NET</span> no ip",
+        "format-disconnected": "<span foreground='#8A8780' letter_spacing='1200' size='small'>NET</span> off",
+        "format-alt": "<span foreground='#8A8780' letter_spacing='1200' size='small'>NET</span> {ipaddr}/{cidr}",
+        "tooltip-format": "{ifname} via {gwaddr}",
+        "tooltip-format-wifi": "{essid} · {signalStrength}% · {ifname}"
+    },
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "<span foreground='#8A8780' letter_spacing='1200' size='small'>BAT</span> {capacity}",
+        "format-charging": "<span foreground='#8A8780' letter_spacing='1200' size='small'>BAT</span> {capacity} +",
+        "format-plugged": "<span foreground='#8A8780' letter_spacing='1200' size='small'>BAT</span> {capacity} +",
+        "format-alt": "<span foreground='#8A8780' letter_spacing='1200' size='small'>BAT</span> {time}",
+        "tooltip-format": "{timeTo}"
+    }
+}

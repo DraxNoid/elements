@@ -1,0 +1,97 @@
+/* One warm-grey strip with a hairline under it. No pills, no gradients. */
+@define-color paper #EDEBE6;
+@define-color body #E4E1DB;
+@define-color line #CBC7BF;
+@define-color label #8A8780;
+@define-color ink #1E1E1E;
+@define-color signal #EF5B0C;
+@define-color alarm #C62D1F;
+
+* {
+    border: none;
+    border-radius: 0;
+    font-family: Inter, sans-serif;
+    font-feature-settings: "tnum";
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 0;
+}
+
+window#waybar {
+    background: @paper;
+    color: @ink;
+    border-bottom: 1px solid @line;
+}
+
+tooltip {
+    background: @paper;
+    border: 1px solid @line;
+    border-radius: 6px;
+}
+
+tooltip label {
+    color: @ink;
+}
+
+#workspaces {
+    margin-left: 8px;
+}
+
+#workspaces button {
+    min-width: 28px;
+    padding: 0 4px;
+    color: @label;
+    background: transparent;
+    box-shadow: none;
+}
+
+#workspaces button.active {
+    color: @ink;
+    box-shadow: inset 0 -2px @signal;
+}
+
+#workspaces button.urgent {
+    color: @signal;
+}
+
+#workspaces button:hover {
+    background: @body;
+    color: @ink;
+}
+
+#window {
+    margin-left: 16px;
+    color: @label;
+}
+
+#clock {
+    font-weight: 600;
+}
+
+#tray,
+#pulseaudio,
+#backlight,
+#network,
+#battery {
+    padding: 0 12px;
+    border-left: 1px solid @line;
+}
+
+#tray {
+    border-left: none;
+}
+
+#battery {
+    margin-right: 6px;
+}
+
+#pulseaudio.muted,
+#pulseaudio.source-muted,
+#network.disconnected,
+#battery.warning:not(.charging) {
+    color: @signal;
+}
+
+#battery.critical:not(.charging) {
+    color: @alarm;
+}
