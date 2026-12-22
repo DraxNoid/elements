@@ -209,7 +209,6 @@
             hl.exec_cmd("lxqt-policykit-agent")
             hl.exec_cmd("waybar")
             hl.exec_cmd("hyprpaper")
-            hl.exec_cmd("hyprlock")
             hl.exec_cmd("mako")
             hl.exec_cmd(browser, { workspace = "1 silent" })
             hl.exec_cmd("code", { workspace = "2" })
