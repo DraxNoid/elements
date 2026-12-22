@@ -12,7 +12,7 @@
         "server"
       ];
     };
-    lithium = {
+    beryllium = {
       tags = [
         "nixos"
         "desktop"
