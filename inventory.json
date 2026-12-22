@@ -2,6 +2,9 @@
   "machines": {
     "hydrogen": {
       "installedAt": 1775435931
+    },
+    "helium": {
+      "installedAt": 1797903821
     }
   }
 }
