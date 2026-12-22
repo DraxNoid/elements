@@ -11,6 +11,10 @@
       signing = {
         format = null;
       };
+      settings.user = {
+        name = "DraxNoid";
+        email = "29981870+DraxNoid@users.noreply.github.com";
+      };
     };
   };
 }
