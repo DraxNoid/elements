@@ -12,6 +12,7 @@
     ./starship.nix
     ./tmux.nix
     ./git.nix
+    ./gh.nix
     ./yazi
     ./neovim
     ./lazygit.nix
@@ -25,6 +26,7 @@
     elements.starship.enable = lib.mkDefault true;
     elements.tmux.enable = lib.mkDefault true;
     elements.git.enable = lib.mkDefault true;
+    elements.gh.enable = lib.mkDefault true;
     elements.yazi.enable = lib.mkDefault true;
     elements.neovim.enable = lib.mkDefault true;
     elements.lazygit.enable = lib.mkDefault true;
