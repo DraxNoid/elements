@@ -58,6 +58,10 @@ jobs:
 
       - name: Install Nix
         uses: DeterminateSystems/determinate-nix-action@v3
+        with:
+          extra-conf: |
+            extra-substituters = https://cache.lantian.pub/lantian
+            extra-trusted-public-keys = lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=
 
       - name: Evaluate
         run: nix eval --raw .#nixosConfigurations.${{ matrix.machine }}.config.system.build.toplevel.drvPath
