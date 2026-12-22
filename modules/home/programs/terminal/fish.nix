@@ -16,8 +16,6 @@ in
       shellAliases = {
         mnt = "cd /run/user/$(id -u)/gvfs";
       };
-      # Function bodies only: home-manager wraps each in `function <name> ... end`.
-      # Uses the clan CLI from the repo's dev shell, so its version matches flake.lock.
       functions = {
         rebuild = ''
           if test (count $argv) -eq 0

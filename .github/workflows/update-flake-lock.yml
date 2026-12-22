@@ -1,15 +1,9 @@
 name: Update flake inputs
 
-# Weekly `nix flake update` as a pull request, then checks every machine on it.
-#
-# Pull requests opened by GitHub Actions don't trigger other workflows, so the
-# checks run here and the result is posted on the PR (comment + `machines`
-# status) instead of relying on check.yml's pull_request trigger.
-
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: read

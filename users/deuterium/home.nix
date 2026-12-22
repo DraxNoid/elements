@@ -18,7 +18,6 @@
     nix-direnv.enable = true;
   };
 
-  # Catppuccin Mocha for every supported program.
   catppuccin = {
     enable = true;
     autoEnable = true;

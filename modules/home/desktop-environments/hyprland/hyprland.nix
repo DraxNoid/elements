@@ -9,17 +9,11 @@
     wayland.windowManager.hyprland = {
       enable = true;
 
-      # Hyprland 0.57+ (NixOS 26.11) only reads hyprland.lua.
-      # Each `settings` attribute becomes an `hl.<name>(...)` call; keybinds and
-      # autostart are plain Lua in `extraConfig` below.
-      # Lua API: https://wiki.hypr.land/configuring/
       configType = "lua";
 
-      # Define the bezier curve before the animations that use it.
       importantPrefixes = [ "curve" ];
 
       settings = {
-        # Lua locals, used by the keybinds and autostart in extraConfig.
         mainMod = {
           _var = "SUPER";
         };
@@ -91,7 +85,7 @@
             # Set to true enable resizing windows by clicking and dragging on borders and gaps
             resize_on_border = false;
 
-            # Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
+            # Please see https://wiki.hyprland.org/Configuring/Tearing/ before you turn this on
             allow_tearing = false;
 
             layout = "dwindle";
@@ -123,8 +117,7 @@
             enabled = true;
           };
 
-          # See https://wiki.hypr.land/configuring/layouts/dwindle-layout/
-          # (`pseudotile` no longer exists; pseudotiling is the mainMod + P bind.)
+          # See https://wiki.hyprland.org/Configuring/Dwindle-Layout/ for more
           dwindle = {
             preserve_split = true;
           };
@@ -149,7 +142,7 @@
           };
         };
 
-        # See https://wiki.hypr.land/configuring/core/animations/
+        # Default animations, see https://wiki.hyprland.org/Configuring/Animations/ for more
         curve = {
           _args = [
             "myBezier"
@@ -211,9 +204,6 @@
       };
 
       extraConfig = ''
-        -------------------
-        ---- AUTOSTART ----
-        -------------------
 
         hl.on("hyprland.start", function()
             hl.exec_cmd("lxqt-policykit-agent")
@@ -228,11 +218,11 @@
             hl.exec_cmd("clipse -listen")
         end)
 
-        ---------------------
-        ---- KEYBINDINGS ----
-        ---------------------
+        -- ####################
+        -- ### KEYBINDINGSS ###
+        -- ####################
 
-        -- See https://wiki.hypr.land/configuring/core/binds/
+        -- Example binds, see https://wiki.hyprland.org/Configuring/Binds/ for more
         hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
         hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
         hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -245,39 +235,36 @@
         hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
         hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(terminal .. " -e 'clipse'", { float = true }))
 
-        -- Screenshots
+        -- screenshot
         hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m window"))
         hl.bind("Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m output"))
         hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m region"))
 
-        -- Move focus with mainMod + arrow keys
+        -- focus with mainMod + arrow keys
         hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
         hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
         hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
         hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
-        -- Note: these share a key with the float toggle (F) and the scratchpad (S) binds,
-        -- so both actions run on the same key press, as in the old hyprland.conf.
         hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
         hl.bind(mainMod .. " + S", hl.dsp.group.toggle())
 
-        -- Switch workspaces with mainMod + [0-9]
-        -- Move active window to a workspace with mainMod + SHIFT + [0-9]
+        -- h workspaces with mainMod + [0-9]
+        -- active window to a workspace with mainMod + SHIFT + [0-9]
         for i = 1, 10 do
             local key = i % 10 -- 10 maps to key 0
             hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
             hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
         end
 
-        -- Special workspace (scratchpad)
+        -- le special workspace (scratchpad)
         hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
         hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
-        -- Scroll through existing workspaces with mainMod + scroll
+        -- l through existing workspaces with mainMod + scroll"
         hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
         hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
-        -- Volume and brightness keys (repeat while held)
         hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%+ -l 1"), { repeating = true })
         hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%-"), { repeating = true })
         hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"), { repeating = true })
@@ -289,11 +276,12 @@
         hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
         hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-        --------------------------------
-        ---- WINDOWS AND WORKSPACES ----
-        --------------------------------
+        -- ##############################
+        -- ### WINDOWS AND WORKSPACES ###
+        -- ##############################
 
-        -- See https://wiki.hypr.land/configuring/core/rules/
+        -- See https://wiki.hyprland.org/Configuring/Window-Rules/ for more
+        -- See https://wiki.hyprland.org/Configuring/Workspace-Rules/ for workspace rules
         -- hl.window_rule({ name = "pip-float", match = { title = "^(Picture-in-Picture)$" }, float = true })
       '';
     };

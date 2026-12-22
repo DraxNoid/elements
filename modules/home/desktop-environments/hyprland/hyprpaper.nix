@@ -1,6 +1,5 @@
 { lib, config, ... }:
 let
-  # Wallpapers in this repo, copied to the Nix store.
   wallpaper = "${../wallpapers/nix-black-4k.png}";
 in
 {

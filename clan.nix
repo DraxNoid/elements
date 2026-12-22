@@ -22,7 +22,6 @@
 
   # Docs: See https://docs.clan.lol/services/definition/
   inventory.instances = {
-    # Shared nixpkgs settings (unfree + pkgs.unstable overlay) for all machines.
     base = {
       module = {
         name = "importer";
@@ -32,7 +31,6 @@
       roles.default.extraModules = [ ./modules/nixos/base.nix ];
     };
 
-    # Shared configuration per machine role (tag).
     desktop = {
       module = {
         name = "importer";
@@ -51,8 +49,6 @@
       roles.default.extraModules = [ ./modules/nixos/server.nix ];
     };
 
-    # Docs: https://docs.clan.lol/services/official/sshd/
-    # SSH server with CA-signed host keys on all machines.
     sshd = {
       module = {
         name = "sshd";
@@ -65,7 +61,6 @@
       };
     };
 
-    # Generated root password on all machines.
     root-user = {
       module = {
         name = "users";
@@ -104,7 +99,6 @@
       };
 
       roles.default.tags.desktop = { };
-      # deuterium's home-manager config comes along wherever the user exists.
       roles.default.extraModules = [ ./users/deuterium ];
       roles.default.settings = {
         user = "deuterium";

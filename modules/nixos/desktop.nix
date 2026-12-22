@@ -1,5 +1,3 @@
-# Shared configuration for desktop and laptop machines.
-# Applied to every machine tagged "desktop" through the `desktop` importer instance in clan.nix.
 { pkgs, ... }:
 {
   # Networking
@@ -12,7 +10,6 @@
     firewall.allowedTCPPorts = [ 5353 ];
   };
 
-  # Encrypted, validated DNS to Cloudflare (the `#one.one.one.one` names above are the TLS server names).
   services.resolved = {
     enable = true;
     settings.Resolve = {
@@ -91,7 +88,6 @@
 
   # Programs
   programs.hyprland.enable = true;
-  # Run prebuilt dynamically linked binaries, e.g. language servers installed by Neovim's Mason.
   programs.nix-ld.enable = true;
 
   # Virtualization

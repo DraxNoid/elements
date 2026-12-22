@@ -1,9 +1,5 @@
 name: Check machines
 
-# Evaluates and builds every clan machine and checks that all clan vars exist.
-# This catches evaluation and build breakage from updates. It cannot catch
-# runtime problems (e.g. a program that stopped reading its config file), so
-# boot-test large updates before deploying.
 
 on:
   pull_request:
@@ -33,7 +29,6 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/determinate-nix-action@v3
 
-      # Fix locally with `nix fmt`.
       - name: Check Nix formatting
         run: nix fmt -- --ci
 
@@ -44,15 +39,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Add new machines here.
         machine: [hydrogen, helium]
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
 
-      # helium's closure is ~10 GB; give /nix the runner's spare disk space.
-      # Must run before Nix is installed.
       - name: Free disk space for /nix
         uses: wimpysworld/nothing-but-nix@v12
 
@@ -66,7 +58,6 @@ jobs:
       - name: Evaluate
         run: nix eval --raw .#nixosConfigurations.${{ matrix.machine }}.config.system.build.toplevel.drvPath
 
-      # Fails when an update needs new vars (run `clan vars generate` with the admin key).
       - name: Check clan vars
         run: nix develop --command clan vars check ${{ matrix.machine }}
 

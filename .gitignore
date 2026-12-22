@@ -1,9 +1,6 @@
-# Nix build outputs
 result
 result-*
 
-# direnv
 .direnv/
 
-# Personal Claude Code settings
 .claude/settings.local.json
