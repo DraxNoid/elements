@@ -6,7 +6,7 @@
   ...
 }:
 let
-  package = "webcord";
+  package = "discord";
 in
 {
   options.elements = {

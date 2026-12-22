@@ -211,8 +211,9 @@
             hl.exec_cmd("hyprpaper")
             hl.exec_cmd("mako")
             hl.exec_cmd(browser, { workspace = "1 silent" })
-            hl.exec_cmd("code", { workspace = "2" })
-            hl.exec_cmd(terminal, { workspace = "3 silent" })
+            hl.exec_cmd(terminal, { workspace = "2" })
+            hl.exec_cmd("spotify", { workspace = "3 silent" })
+            hl.exec_cmd("discord")
             hl.exec_cmd("wl-clip-persist --clipboard regular")
             hl.exec_cmd("clipse -listen")
         end)
@@ -282,6 +283,7 @@
         -- See https://wiki.hyprland.org/Configuring/Window-Rules/ for more
         -- See https://wiki.hyprland.org/Configuring/Workspace-Rules/ for workspace rules
         -- hl.window_rule({ name = "pip-float", match = { title = "^(Picture-in-Picture)$" }, float = true })
+        hl.window_rule({ name = "discord", match = { class = "^(discord)$" }, workspace = "3 silent" })
       '';
     };
   };
