@@ -1,6 +1,34 @@
-{ inputs, pkgs, ... }:
 {
-  imports = [ inputs.jovian.nixosModules.default ];
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  jovianOverlay = import "${inputs.jovian}/overlay.nix";
+in
+{
+  # Jovian only supports nixos-unstable and its top-level module asserts that.
+  # Import its modules without that check, and build its packages from
+  # nixpkgs-unstable while the rest of the system stays on the stable release.
+  imports = map (m: "${inputs.jovian}/modules/${m}") [
+    "decky-loader.nix"
+    "devices"
+    "jovian"
+    "hardware"
+    "steam"
+    "steamos"
+  ];
+
+  nixpkgs.overlays = lib.mkAfter [
+    (final: prev: {
+      jovianPackages = (final.unstable.extend jovianOverlay).jovianPackages // {
+        # The WSI layer is loaded into every Vulkan program, so it has to be
+        # built against the system's own glibc and Mesa.
+        inherit (prev.jovianPackages) gamescope-wsi;
+      };
+    })
+  ];
 
   # Boot straight into Steam Big Picture (gamescope, HDR capable).
   # "Switch to Desktop" in Steam drops into GNOME, which has an HDR toggle and
