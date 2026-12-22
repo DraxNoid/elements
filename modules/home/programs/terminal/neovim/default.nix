@@ -28,6 +28,7 @@ in
       tree-sitter
       ripgrep
       fd
+      fzf
       unzip
       curl
       wget
