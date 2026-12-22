@@ -1,0 +1,24 @@
+/* libadwaita / adw-gtk3 named colours, recoloured to the Rams palette. */
+@define-color accent_color #C24A08;
+@define-color accent_bg_color #EF5B0C;
+@define-color accent_fg_color #FFFFFF;
+@define-color destructive_color #C62D1F;
+@define-color destructive_bg_color #C62D1F;
+
+@define-color window_bg_color #EDEBE6;
+@define-color window_fg_color #1E1E1E;
+@define-color view_bg_color #F7F6F3;
+@define-color view_fg_color #1E1E1E;
+@define-color headerbar_bg_color #E4E1DB;
+@define-color headerbar_fg_color #1E1E1E;
+@define-color headerbar_border_color #CBC7BF;
+@define-color headerbar_backdrop_color #EDEBE6;
+@define-color sidebar_bg_color #E4E1DB;
+@define-color sidebar_fg_color #1E1E1E;
+@define-color sidebar_backdrop_color #EDEBE6;
+@define-color card_bg_color #F7F6F3;
+@define-color card_fg_color #1E1E1E;
+@define-color popover_bg_color #F7F6F3;
+@define-color popover_fg_color #1E1E1E;
+@define-color dialog_bg_color #EDEBE6;
+@define-color dialog_fg_color #1E1E1E;

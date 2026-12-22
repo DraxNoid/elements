@@ -38,11 +38,86 @@ in
       mako.enable = false;
       waybar.enable = false;
       rofi.enable = false;
+      ghostty.enable = false;
+      kvantum.enable = false;
+      qt5ct.enable = false;
+      gtk.icon.enable = false;
     };
+
+    # The terminal programs catppuccin still themes (fish, starship, lazygit,
+    # zellij, yazi) get its light flavour, to sit on the light terminal.
+    catppuccin.flavor = lib.mkForce "latte";
 
     elements.waybar.configDir = ./waybar;
 
     xdg.configFile."rofi/config.rasi".source = ./rofi.rasi;
+
+    # GTK apps (Thunar, pavucontrol, file pickers) in light Adwaita, recoloured.
+    gtk = {
+      enable = true;
+      theme = {
+        name = "adw-gtk3";
+        package = pkgs.adw-gtk3;
+      };
+      font = {
+        name = "Inter";
+        size = 11;
+      };
+      gtk3.extraCss = builtins.readFile ./gtk.css;
+      gtk4.extraCss = builtins.readFile ./gtk.css;
+    };
+
+    # Light mode and the orange accent for libadwaita apps, and for Zen,
+    # Electron apps and websites that follow the system colour scheme.
+    dconf.settings."org/gnome/desktop/interface" = {
+      color-scheme = "prefer-light";
+      accent-color = "orange";
+    };
+
+    # Qt apps take their colours and fonts from the GTK theme.
+    qt = {
+      enable = true;
+      platformTheme.name = "gtk3";
+    };
+
+    # The terminal as a printed panel: dark type on warm paper, orange cursor.
+    programs.ghostty = {
+      settings = {
+        theme = "rams";
+        font-family = "JetBrainsMono Nerd Font";
+        window-padding-x = 10;
+        window-padding-y = 8;
+        window-padding-balance = true;
+        cursor-style = "block";
+        cursor-style-blink = false;
+      };
+      themes.rams = {
+        background = palette.paper;
+        foreground = palette.ink;
+        cursor-color = palette.signal;
+        cursor-text = "FFFFFF";
+        selection-background = "D6D2CA";
+        selection-foreground = palette.ink;
+        palette = [
+          "0=#1E1E1E"
+          "1=#B3261A"
+          "2=#4A7136"
+          "3=#9A5E00"
+          "4=#2D5A86"
+          "5=#76457C"
+          "6=#2B7270"
+          "7=#8A8780"
+          "8=#6F6C66"
+          "9=#D2381F"
+          "10=#5A8743"
+          "11=#C94A06"
+          "12=#3A6EA3"
+          "13=#8E5895"
+          "14=#348886"
+          "15=#B5B1A9"
+        ];
+      };
+    };
 
     wayland.windowManager.hyprland.settings = {
       config = {
