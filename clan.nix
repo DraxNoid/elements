@@ -60,9 +60,8 @@
       };
       roles.server.tags.all = { };
       roles.server.settings.authorizedKeys = {
-        # Public keys that get root SSH access to all machines.
-        "helium" =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsUtReTMWZdl4M1t9yg1z2aDrhxdqA4phKgWShRp+wx helium";
+        "personal" =
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPdCUyhr82d1p0hTCOBNa4jUMh19M9X43t3T2zJJaMdZ personal-github";
       };
     };
 
