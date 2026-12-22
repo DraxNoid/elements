@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [hydrogen, helium]
+        machine: [hydrogen, lithium]
     steps:
       - uses: actions/checkout@v7
         with:

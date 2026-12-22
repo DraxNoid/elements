@@ -12,7 +12,7 @@
         "server"
       ];
     };
-    helium = {
+    lithium = {
       tags = [
         "nixos"
         "desktop"
