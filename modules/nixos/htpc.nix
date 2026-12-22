@@ -31,26 +31,18 @@ in
   ];
 
   # Boot straight into Steam Big Picture (gamescope, HDR capable).
-  # "Switch to Desktop" in Steam drops into GNOME, which has an HDR toggle and
-  # a couch-friendly UI with an on-screen keyboard.
+  # "Switch to Desktop" in Steam drops into Hyprland; leaving Hyprland returns
+  # to Steam.
   jovian.steam = {
     enable = true;
     autoStart = true;
     user = "deuterium";
-    desktopSession = "gnome";
+    desktopSession = "hyprland";
   };
 
-  services.desktopManager.gnome.enable = true;
-
-  # GNOME restarts the user D-Bus when its session ends. steamos-manager keeps
-  # running without a bus, and the way back to gaming mode then hangs on jobs
-  # waiting for it. Restart it together with D-Bus.
-  systemd.user.services.steamos-manager.unitConfig.PartOf = [ "dbus.service" ];
-
-  # GNOME leaves window decorations to the app, and Qt's own fallback looks
-  # out of place. Give Qt apps (jellyfin-desktop) GNOME-style title bars.
-  environment.profileRelativeSessionVariables.QT_PLUGIN_PATH = [ "/lib/qt-6/plugins" ];
-  environment.sessionVariables.QT_WAYLAND_DECORATION = "adwaita";
+  programs.hyprland.enable = true;
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
   programs.steam = {
     enable = true;
@@ -92,7 +84,7 @@ in
 
   environment.systemPackages = with pkgs; [
     firefox
-    qadwaitadecorations-qt6
+    lxqt.lxqt-policykit
     vim
     git
   ];
