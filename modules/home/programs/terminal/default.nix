@@ -15,7 +15,7 @@
     ./yazi
     ./neovim
     ./lazygit.nix
-    ./zellij.nix
+    ./zellij
   ];
 
   config = {
