@@ -1,7 +1,7 @@
 # ---
 # schema = "single-disk"
 # [placeholders]
-# mainDisk = "/dev/disk/by-id/ata-QEMU_HARDDISK_9267a601f0c34ebfb201"
+# mainDisk = "/dev/disk/by-id/ata-QEMU_HARDDISK_0661676aa79441dcbb01"
 # ---
 # This file was automatically generated!
 # CHANGING this configuration requires wiping and reinstalling the machine
@@ -14,7 +14,7 @@
     disk = {
       main = {
         name = "main-23dea407724d4f3f952997792b7c7185";
-        device = "/dev/disk/by-id/ata-QEMU_HARDDISK_9267a601f0c34ebfb201";
+        device = "/dev/disk/by-id/ata-QEMU_HARDDISK_0661676aa79441dcbb01";
         type = "disk";
         content = {
           type = "gpt";
