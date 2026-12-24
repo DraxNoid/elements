@@ -1,5 +1,6 @@
-/* SearXNG in the rams palette: warm paper, ink, grey labels, one orange
-   signal, hairlines instead of shadows. Injected by nginx on hydrogen. */
+/* SearXNG in the rams palette, after Braun's product graphics: warm paper,
+   ink type, small spaced grey labels, one orange signal, hairlines instead
+   of boxes and shadows. Injected by nginx on hydrogen. */
 
 @font-face {
   font-family: "Inter rams";
@@ -69,7 +70,7 @@ html:root.theme-dark {
   --color-result-search-url-border: var(--line);
   --color-result-search-url-font: var(--ink);
   --color-result-image-span-font: var(--ink);
-  --color-result-image-background: var(--paper);
+  --color-result-image-background: var(--body);
   --color-settings-tr-hover: var(--body);
   --color-settings-engine-description-font: var(--label);
   --color-settings-table-group-background: var(--body);
@@ -79,9 +80,9 @@ html:root.theme-dark {
   --color-toolkit-dialog-background: var(--paper);
   --color-toolkit-tabs-label-border: var(--paper);
   --color-toolkit-tabs-section-border: var(--line);
-  --color-toolkit-select-background: var(--body);
+  --color-toolkit-select-background: var(--paper);
   --color-toolkit-select-border: var(--line);
-  --color-toolkit-select-background-hover: var(--line);
+  --color-toolkit-select-background-hover: var(--body);
   --color-toolkit-input-text-font: var(--ink);
   --color-toolkit-checkbox-onoff-off-background: var(--line);
   --color-toolkit-checkbox-onoff-on-background: var(--line);
@@ -105,125 +106,354 @@ button,
 select,
 textarea {
   font-family: "Inter rams", Inter, sans-serif !important;
-  font-feature-settings: "tnum";
 }
-
-/* Wordmark: the instance name, set like a Braun label. */
-.index .title {
-  background: none !important;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--ink);
+body {
+  -webkit-font-smoothing: antialiased;
 }
-.index .title::after {
-  content: "search";
-  display: block;
-  margin-top: 0.4rem;
-  color: var(--label);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-/* Search field: a flat hairline box, square corners, orange button. */
-.search_box {
-  border: 1px solid var(--line) !important;
-  border-radius: 2px !important;
-  box-shadow: none !important;
-}
-.search_box:focus-within {
-  border-color: var(--ink) !important;
-}
-#send_search {
-  border-radius: 0 !important;
-  background: var(--signal) !important;
-  color: var(--paper) !important;
-}
-#clear_search {
-  color: var(--label) !important;
-}
-
-/* Categories: small spaced capitals; the active one gets the orange rule. */
-.category_button,
-#categories .category label {
-  font-size: 0.7rem !important;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--label) !important;
-  border-radius: 0 !important;
-}
-.category_button.selected,
-#categories input:checked + label {
-  color: var(--ink) !important;
-  border-bottom: 2px solid var(--signal) !important;
-}
-
-/* Results: no cards, just a hairline between them. */
-.result {
-  border: 0 !important;
-  border-bottom: 1px solid var(--line) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 1rem 0 !important;
-  margin: 0 !important;
-}
-.result h3 {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-.result h3 a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--signal);
-  text-underline-offset: 3px;
-}
-.result .url_wrapper,
-.result .engines,
-.result .engines span,
-.result .cache_link {
-  font-size: 0.72rem !important;
-  letter-spacing: 0.04em;
-  color: var(--label) !important;
-}
-.result .content {
-  line-height: 1.55;
-}
-.highlight {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* Sidebar, infoboxes, answers: same flat treatment. */
-#infoboxes .infobox,
-#answers,
-#sidebar .infobox,
-#suggestions,
-#engines_msg {
-  border: 1px solid var(--line) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: var(--paper) !important;
-}
-
-/* Pagination and buttons. */
-#pagination button,
-#pagination input,
-input[type="submit"],
-.button {
-  border-radius: 0 !important;
-  border: 1px solid var(--line) !important;
-  background: var(--paper) !important;
-  color: var(--ink) !important;
-}
-#pagination .page_number_current {
-  border-color: var(--signal) !important;
-  color: var(--signal) !important;
-}
-
 a {
   color: var(--ink);
 }
 ::selection {
   background: var(--signal);
   color: var(--paper);
+}
+
+/* The one recurring label style: small, spaced, grey capitals. */
+#links_on_top a,
+.category_button,
+#categories label,
+.search_filters select,
+#sidebar summary,
+#engines_msg summary,
+#answers .answer .title {
+  font-size: 0.68rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  color: var(--label) !important;
+}
+
+/* Icons are noise here; the labels carry the meaning. */
+#links_on_top svg,
+.category_button svg,
+#categories svg,
+#search_logo svg,
+footer {
+  display: none !important;
+}
+
+#links_on_top a {
+  margin-left: 1.5rem !important;
+}
+#links_on_top a:hover {
+  color: var(--ink) !important;
+}
+
+/* ---------- Front page ---------- */
+
+.index .title {
+  background: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin-bottom: 2.5rem !important;
+  text-align: center;
+}
+.index .title h1 {
+  display: block !important;
+  visibility: visible !important;
+  font-size: 0 !important;
+  line-height: 1;
+  margin: 0;
+}
+.index .title h1::before {
+  content: "elements";
+  display: block;
+  font-size: 3.25rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.index .title h1::after {
+  content: "search";
+  display: inline-block;
+  margin-top: 0.9rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--label);
+  /* Braun's orange status dot */
+  padding-left: 1rem;
+  background: radial-gradient(circle, var(--signal) 0 3px, transparent 3.5px) left center / 8px 8px no-repeat;
+}
+.index .title::after {
+  content: none !important;
+}
+.index #search_view {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+/* ---------- Search field ---------- */
+
+.search_box {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: border-color 120ms ease;
+}
+.search_box:focus-within {
+  border-color: var(--ink) !important;
+}
+#q {
+  font-size: 1rem !important;
+  color: var(--ink) !important;
+}
+#q::placeholder {
+  color: var(--label);
+}
+#send_search {
+  border-radius: 0 !important;
+  background: var(--signal) !important;
+  color: var(--paper) !important;
+}
+#send_search:hover {
+  background: var(--ink) !important;
+}
+#clear_search {
+  color: var(--label) !important;
+}
+
+/* ---------- Results header ---------- */
+
+.results_endpoint #search_header {
+  border-bottom: 1px solid var(--line) !important;
+  background: var(--paper) !important;
+}
+#search_logo {
+  background: none !important;
+  text-decoration: none !important;
+  align-self: center;
+}
+#search_logo::before {
+  content: "elements";
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.category_button,
+#categories label {
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 0.6rem 0 !important;
+  margin-right: 1.4rem !important;
+}
+.category_button:hover,
+#categories label:hover {
+  color: var(--ink) !important;
+}
+.category_button.selected,
+#categories input:checked + label {
+  color: var(--ink) !important;
+  border-bottom-color: var(--signal) !important;
+}
+
+.search_filters select {
+  background-color: transparent !important;
+  border: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* ---------- Results ---------- */
+
+.result {
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 1.25rem 0 !important;
+  margin: 0 !important;
+}
+.result .url_wrapper,
+.result .url_header {
+  font-size: 0.75rem !important;
+  color: var(--label) !important;
+}
+.result h3 {
+  margin: 0.25rem 0 0.35rem !important;
+  font-size: 1.08rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+}
+.result h3 a {
+  color: var(--ink) !important;
+  text-decoration: none !important;
+}
+.result h3 a:visited {
+  color: var(--label) !important;
+}
+.result h3 a:hover {
+  text-decoration: underline !important;
+  text-decoration-color: var(--signal) !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 4px;
+}
+.result .content {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #3a3936;
+}
+.highlight {
+  font-weight: 600;
+  color: var(--ink);
+}
+/* Which engines found a result: only on hover. */
+.result .engines,
+.result .cache_link {
+  font-size: 0.7rem !important;
+  color: var(--label) !important;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.result:hover .engines,
+.result:hover .cache_link {
+  opacity: 1;
+}
+
+/* Instant answer: an orange rule instead of a box. */
+#answers {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 1.5rem 0 0.5rem !important;
+}
+#answers .answer {
+  border: 0 !important;
+  border-left: 2px solid var(--signal) !important;
+  padding: 0.25rem 0 0.25rem 1.1rem !important;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Sidebar: flat panels divided by hairlines. */
+#sidebar .infobox,
+#infoboxes .infobox,
+#sidebar details,
+#engines_msg {
+  background: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 1rem 0 !important;
+}
+.infobox h2 {
+  margin: 0 0 0.75rem !important;
+  font-size: 1.15rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.infobox img {
+  filter: saturate(0.85);
+}
+.infobox p,
+.infobox ul {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #3a3936;
+}
+
+/* Images: a calm grid on the darker body tone. */
+.result-images {
+  border: 0 !important;
+  padding: 0 !important;
+}
+.result-images img {
+  background: var(--body) !important;
+  border-radius: 0 !important;
+}
+.result-images .title {
+  font-size: 0.72rem !important;
+  color: var(--label) !important;
+}
+
+/* Pagination */
+#pagination button,
+#pagination input {
+  border-radius: 0 !important;
+  border: 1px solid var(--line) !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  font-size: 0.8rem;
+}
+#pagination .page_number_current {
+  border-color: var(--signal) !important;
+  color: var(--signal) !important;
+}
+
+#backToTop {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Refinements ---------- */
+
+#search_logo {
+  margin-right: 1.5rem !important;
+}
+.category_name,
+.category_button span {
+  text-transform: uppercase;
+}
+.result h3 a,
+.result h3 a .highlight {
+  font-weight: 600 !important;
+}
+/* One hairline per sidebar section, not three. */
+#sidebar details,
+#sidebar .sidebar-collapsible {
+  border: 0 !important;
+  padding: 0 !important;
+}
+#sidebar .infobox {
+  border-top: 0 !important;
+}
+#sidebar summary {
+  padding: 0.75rem 0 !important;
+  border-top: 1px solid var(--line);
+}
+/* The answer's source: a quiet label under the text, not a right-aligned link. */
+#answers .answer a,
+#answers .answer .answer-url {
+  display: block;
+  margin-top: 0.5rem;
+  text-align: left !important;
+  font-size: 0.72rem;
+  color: var(--label) !important;
+}
+
+/* Image grid: pictures only; title and source are in the detail view. */
+.result-images > a > span.title,
+.result-images > a > span.source {
+  display: none !important;
+}
+.result-images .image_resolution {
+  background: var(--paper) !important;
+  color: var(--label) !important;
+  font-size: 0.65rem !important;
+  border-radius: 0 !important;
+}
+.result-images .detail {
+  background: var(--ink) !important;
+}
+#results.only_template_images #engines_msg {
+  border-top: 0 !important;
 }
