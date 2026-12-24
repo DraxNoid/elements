@@ -172,8 +172,8 @@ in
     wayland.windowManager.hyprland.settings = {
       config = {
         general = {
-          gaps_in = lib.mkForce 6;
-          gaps_out = lib.mkForce 12;
+          gaps_in = lib.mkForce 3;
+          gaps_out = lib.mkForce 6;
           border_size = lib.mkForce 2;
           col = lib.mkForce {
             active_border = "rgba(${palette.ink}ff)";
