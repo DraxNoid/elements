@@ -3,6 +3,7 @@
   imports = [
     self.inputs.minegrub-theme.nixosModules.default
     ./hardware-configuration.nix
+    ./nas.nix
   ];
 
   clan.core.deployment.requireExplicitUpdate = true;
