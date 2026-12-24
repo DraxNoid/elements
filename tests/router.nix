@@ -60,6 +60,8 @@
         2
       ];
       networking.interfaces = lib.mkForce { };
+      # SSH opens its port on every interface by default; the router must keep it LAN-only.
+      services.openssh.enable = true;
 
       elements.router = {
         enable = true;
@@ -183,6 +185,10 @@
         isp.fail(f"dig +time=2 +tries=1 example.test @{wan}")
         isp.fail("dig +time=2 +tries=1 example.test @10.97.80.1")
         isp.fail("dig +time=2 +tries=1 -p 53053 server.internal @10.97.80.1")
+        isp.fail(f"timeout 3 bash -c '</dev/tcp/{wan}/22'")
+        server.succeed("timeout 3 bash -c '</dev/tcp/10.97.80.1/22'")
+        isp.fail(f"timeout 3 bash -c '</dev/tcp/{wan}/22'")
+        server.succeed("timeout 3 bash -c '</dev/tcp/10.97.80.1/22'")
 
     with subtest("CAKE shapes both directions"):
         router.succeed("tc qdisc show dev eth1 | grep -E 'cake .*bandwidth 85Mbit.*dual-srchost.*nat.*ack-filter'")

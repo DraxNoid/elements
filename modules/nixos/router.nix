@@ -165,6 +165,14 @@ in
           # The LAN may reach everything on the router (DNS, DHCP, SSH, AdGuard UI);
           # the WAN only what other modules open explicitly.
           trustedInterfaces = [ cfg.lan.interface ];
+          # Services open ports on every interface by default (SSH, clan's mDNS,
+          # ...), which on a router includes the internet. Close them all; the LAN
+          # is trusted, and the WAN or ZeroTier get only what is opened per
+          # interface (networking.firewall.interfaces.<name>).
+          allowedTCPPorts = lib.mkForce [ ];
+          allowedUDPPorts = lib.mkForce [ ];
+          allowedTCPPortRanges = lib.mkForce [ ];
+          allowedUDPPortRanges = lib.mkForce [ ];
           filterForward = true;
           extraForwardRules = ''
             iifname "${cfg.lan.interface}" oifname "${cfg.wan.interface}" accept

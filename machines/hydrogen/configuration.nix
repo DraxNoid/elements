@@ -9,13 +9,13 @@
 
   config = lib.mkMerge [
     {
-      # Off until the router box arrives. Then set the real port names
-      # (`ip link`) and enable it; the settings in ./network.nix are tested by
+      # Hydrogen is the home router (QNAP VM: ens4 on the WAN virtual switch,
+      # ens3 on the LAN one). The settings in ./network.nix are tested by
       # `nix build .#checks.x86_64-linux.router -L`.
       elements.router = {
-        # enable = true;
-        # wan.interface = "enp1s0";
-        # lan.interface = "enp2s0";
+        enable = true;
+        wan.interface = "ens4";
+        lan.interface = "ens3";
       };
     }
 
@@ -41,6 +41,17 @@
     })
 
     (lib.mkIf config.elements.router.enable {
+      # The router closes global ports; open what hydrogen needs per interface.
+      networking.firewall.interfaces = {
+        # Direct (unrelayed) ZeroTier and Tailscale connections.
+        ens4.allowedUDPPorts = [
+          9993
+          41641
+        ];
+        # SSH for clan deploys over ZeroTier, from home or away.
+        ztz4gjzxkz.allowedTCPPorts = [ 22 ];
+      };
+
       # Remote access to the LAN and an exit node, as on OPNsense. The first
       # time, run `sudo tailscale up` once on hydrogen to log in.
       services.tailscale = {
