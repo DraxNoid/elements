@@ -68,6 +68,9 @@
             };
           });
 
+      # The router in VMs: nix build .#checks.x86_64-linux.router -L
+      checks.x86_64-linux.router = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest ./tests/router.nix;
+
       formatter = nixpkgs.lib.genAttrs [
         "x86_64-linux"
         "aarch64-linux"

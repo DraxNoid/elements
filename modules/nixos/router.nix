@@ -1,0 +1,188 @@
+# Home router on NixOS: WAN via DHCP, NAT and an nftables firewall, dnsmasq
+# for DHCP on the LAN, and AdGuard Home as the LAN's DNS server. AdGuard sends
+# names under the LAN domain (e.g. laptop.internal) to dnsmasq, which knows
+# the DHCP clients, the same split OPNsense had between Unbound and dnsmasq.
+{ config, lib, ... }:
+let
+  cfg = config.elements.router;
+  inherit (lib) mkOption types;
+
+  # "10.97.80.1/24" -> "10.97.80.1"
+  lanAddress = builtins.head (lib.splitString "/" cfg.lan.address);
+  # dnsmasq answers only AdGuard's questions about LAN names, on a side port.
+  dnsmasqPort = 53053;
+in
+{
+  options.elements.router = {
+    enable = lib.mkEnableOption "the home router";
+
+    wan.interface = mkOption {
+      type = types.str;
+      description = "Interface facing the ISP.";
+    };
+
+    lan = {
+      interface = mkOption {
+        type = types.str;
+        description = "Interface facing the home network.";
+      };
+      address = mkOption {
+        type = types.str;
+        example = "10.97.80.1/24";
+        description = "The router's LAN address with prefix.";
+      };
+      domain = mkOption {
+        type = types.str;
+        default = "internal";
+        description = "Domain DHCP clients are registered under (laptop.internal).";
+      };
+      dhcpRange = mkOption {
+        type = types.str;
+        example = "10.97.80.100,10.97.80.245";
+        description = "First and last address dnsmasq hands out.";
+      };
+      staticLeases = mkOption {
+        type = types.listOf (
+          types.submodule {
+            options = {
+              name = mkOption { type = types.str; };
+              mac = mkOption {
+                type = types.nullOr types.str;
+                default = null;
+                description = "Match by MAC; null matches the hostname the client sends.";
+              };
+              ip = mkOption { type = types.str; };
+            };
+          }
+        );
+        default = [ ];
+        description = "Devices that always get the same address.";
+      };
+    };
+
+    portForwards = mkOption {
+      type = types.listOf (
+        types.submodule {
+          options = {
+            proto = mkOption {
+              type = types.enum [
+                "tcp"
+                "udp"
+              ];
+              default = "tcp";
+            };
+            port = mkOption { type = types.port; };
+            to = mkOption {
+              type = types.str;
+              description = "LAN destination as \"ip:port\".";
+            };
+          };
+        }
+      );
+      default = [ ];
+      description = "WAN ports forwarded to machines on the LAN.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    networking = {
+      useNetworkd = true;
+      useDHCP = false;
+      networkmanager.enable = lib.mkForce false;
+
+      nftables.enable = true;
+      firewall = {
+        enable = true;
+        # The LAN may reach everything on the router (DNS, DHCP, SSH, AdGuard UI);
+        # the WAN only what other modules open explicitly.
+        trustedInterfaces = [ cfg.lan.interface ];
+        filterForward = true;
+        extraForwardRules = ''
+          iifname "${cfg.lan.interface}" oifname "${cfg.wan.interface}" accept
+        '';
+      };
+
+      nat = {
+        enable = true;
+        externalInterface = cfg.wan.interface;
+        internalInterfaces = [ cfg.lan.interface ];
+        forwardPorts = map (f: {
+          inherit (f) proto;
+          sourcePort = f.port;
+          destination = f.to;
+        }) cfg.portForwards;
+      };
+    };
+
+    boot.kernel.sysctl = {
+      "net.ipv4.conf.all.forwarding" = true;
+      # AdGuard binds the LAN address before networkd has assigned it.
+      "net.ipv4.ip_nonlocal_bind" = true;
+    };
+
+    systemd.network = {
+      enable = true;
+      networks = {
+        "10-wan" = {
+          matchConfig.Name = cfg.wan.interface;
+          networkConfig.DHCP = "ipv4";
+          # Use our own DNS, not the ISP's.
+          dhcpV4Config.UseDNS = false;
+          linkConfig.RequiredForOnline = "routable";
+        };
+        "20-lan" = {
+          matchConfig.Name = cfg.lan.interface;
+          address = [ cfg.lan.address ];
+          networkConfig.ConfigureWithoutCarrier = true;
+          linkConfig.RequiredForOnline = "no";
+        };
+      };
+    };
+
+    services.dnsmasq = {
+      enable = true;
+      resolveLocalQueries = false;
+      settings = {
+        interface = cfg.lan.interface;
+        bind-dynamic = true;
+        port = dnsmasqPort;
+        # Only LAN names; everything else is AdGuard's job.
+        no-resolv = true;
+        local = "/${cfg.lan.domain}/";
+        domain = cfg.lan.domain;
+        expand-hosts = true;
+        # /etc/hosts maps the router's own name to 127.0.0.2, which the LAN
+        # mustn't see; publish its LAN address instead.
+        no-hosts = true;
+        host-record = "${config.networking.hostName}.${cfg.lan.domain},${config.networking.hostName},${lanAddress}";
+        dhcp-authoritative = true;
+        dhcp-range = "${cfg.lan.dhcpRange},24h";
+        dhcp-option = [
+          "option:router,${lanAddress}"
+          "option:dns-server,${lanAddress}"
+        ];
+        dhcp-host = map (
+          l:
+          lib.concatStringsSep "," (
+            lib.optional (l.mac != null) l.mac
+            ++ [
+              l.name
+              l.ip
+            ]
+          )
+        ) cfg.lan.staticLeases;
+      };
+    };
+
+    services.adguardhome.settings = {
+      dns = {
+        # Answer the LAN as well as ZeroTier.
+        bind_hosts = [ lanAddress ];
+        upstream_dns = [ "[/${cfg.lan.domain}/]${lanAddress}:${toString dnsmasqPort}" ];
+        # Reverse lookups for LAN addresses also come from dnsmasq.
+        use_private_ptr_resolvers = true;
+        local_ptr_upstreams = [ "${lanAddress}:${toString dnsmasqPort}" ];
+      };
+    };
+  };
+}

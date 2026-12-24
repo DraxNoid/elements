@@ -66,7 +66,8 @@ in
     };
   };
 
-  networking.firewall.interfaces."zt+" = {
+  # ZeroTier names its interface after the network id, so this is the same on every clan machine.
+  networking.firewall.interfaces.ztz4gjzxkz = {
     allowedTCPPorts = [
       53
       3000

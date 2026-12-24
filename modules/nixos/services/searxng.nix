@@ -32,5 +32,6 @@
     };
   };
 
-  networking.firewall.interfaces."zt+".allowedTCPPorts = [ 8888 ];
+  # ZeroTier names its interface after the network id, so this is the same on every clan machine.
+  networking.firewall.interfaces.ztz4gjzxkz.allowedTCPPorts = [ 8888 ];
 }
