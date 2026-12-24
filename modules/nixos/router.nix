@@ -82,107 +82,157 @@ in
       default = [ ];
       description = "WAN ports forwarded to machines on the LAN.";
     };
-  };
 
-  config = lib.mkIf cfg.enable {
-    networking = {
-      useNetworkd = true;
-      useDHCP = false;
-      networkmanager.enable = lib.mkForce false;
-
-      nftables.enable = true;
-      firewall = {
-        enable = true;
-        # The LAN may reach everything on the router (DNS, DHCP, SSH, AdGuard UI);
-        # the WAN only what other modules open explicitly.
-        trustedInterfaces = [ cfg.lan.interface ];
-        filterForward = true;
-        extraForwardRules = ''
-          iifname "${cfg.lan.interface}" oifname "${cfg.wan.interface}" accept
+    sqm = {
+      download = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "475M";
+        description = ''
+          CAKE limit for traffic towards the LAN, about 95% of the measured
+          download speed, so the queue builds here instead of at the ISP.
+          null leaves download unshaped.
         '';
       };
-
-      nat = {
-        enable = true;
-        externalInterface = cfg.wan.interface;
-        internalInterfaces = [ cfg.lan.interface ];
-        forwardPorts = map (f: {
-          inherit (f) proto;
-          sourcePort = f.port;
-          destination = f.to;
-        }) cfg.portForwards;
+      upload = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "95M";
+        description = "CAKE limit for traffic out of the WAN, about 95% of the measured upload speed.";
       };
-    };
-
-    boot.kernel.sysctl = {
-      "net.ipv4.conf.all.forwarding" = true;
-      # AdGuard binds the LAN address before networkd has assigned it.
-      "net.ipv4.ip_nonlocal_bind" = true;
-    };
-
-    systemd.network = {
-      enable = true;
-      networks = {
-        "10-wan" = {
-          matchConfig.Name = cfg.wan.interface;
-          networkConfig.DHCP = "ipv4";
-          # Use our own DNS, not the ISP's.
-          dhcpV4Config.UseDNS = false;
-          linkConfig.RequiredForOnline = "routable";
-        };
-        "20-lan" = {
-          matchConfig.Name = cfg.lan.interface;
-          address = [ cfg.lan.address ];
-          networkConfig.ConfigureWithoutCarrier = true;
-          linkConfig.RequiredForOnline = "no";
-        };
-      };
-    };
-
-    services.dnsmasq = {
-      enable = true;
-      resolveLocalQueries = false;
-      settings = {
-        interface = cfg.lan.interface;
-        bind-dynamic = true;
-        port = dnsmasqPort;
-        # Only LAN names; everything else is AdGuard's job.
-        no-resolv = true;
-        local = "/${cfg.lan.domain}/";
-        domain = cfg.lan.domain;
-        expand-hosts = true;
-        # /etc/hosts maps the router's own name to 127.0.0.2, which the LAN
-        # mustn't see; publish its LAN address instead.
-        no-hosts = true;
-        host-record = "${config.networking.hostName}.${cfg.lan.domain},${config.networking.hostName},${lanAddress}";
-        dhcp-authoritative = true;
-        dhcp-range = "${cfg.lan.dhcpRange},24h";
-        dhcp-option = [
-          "option:router,${lanAddress}"
-          "option:dns-server,${lanAddress}"
-        ];
-        dhcp-host = map (
-          l:
-          lib.concatStringsSep "," (
-            lib.optional (l.mac != null) l.mac
-            ++ [
-              l.name
-              l.ip
-            ]
-          )
-        ) cfg.lan.staticLeases;
-      };
-    };
-
-    services.adguardhome.settings = {
-      dns = {
-        # Answer the LAN as well as ZeroTier.
-        bind_hosts = [ lanAddress ];
-        upstream_dns = [ "[/${cfg.lan.domain}/]${lanAddress}:${toString dnsmasqPort}" ];
-        # Reverse lookups for LAN addresses also come from dnsmasq.
-        use_private_ptr_resolvers = true;
-        local_ptr_upstreams = [ "${lanAddress}:${toString dnsmasqPort}" ];
-      };
+      docsis = lib.mkEnableOption "cable (DOCSIS) framing overhead, e.g. Ziggo";
     };
   };
+
+  config = lib.mkIf cfg.enable (
+    let
+      # Cable modems add 18 bytes of framing per packet, minimum 64.
+      framing = lib.optionalAttrs cfg.sqm.docsis {
+        OverheadBytes = 18;
+        MPUBytes = 64;
+        CompensationMode = "none";
+      };
+    in
+    {
+      networking = {
+        useNetworkd = true;
+        useDHCP = false;
+        networkmanager.enable = lib.mkForce false;
+
+        nftables.enable = true;
+        firewall = {
+          enable = true;
+          # The LAN may reach everything on the router (DNS, DHCP, SSH, AdGuard UI);
+          # the WAN only what other modules open explicitly.
+          trustedInterfaces = [ cfg.lan.interface ];
+          filterForward = true;
+          extraForwardRules = ''
+            iifname "${cfg.lan.interface}" oifname "${cfg.wan.interface}" accept
+          '';
+        };
+
+        nat = {
+          enable = true;
+          externalInterface = cfg.wan.interface;
+          internalInterfaces = [ cfg.lan.interface ];
+          forwardPorts = map (f: {
+            inherit (f) proto;
+            sourcePort = f.port;
+            destination = f.to;
+          }) cfg.portForwards;
+        };
+      };
+
+      boot.kernel.sysctl = {
+        "net.ipv4.conf.all.forwarding" = true;
+        # AdGuard binds the LAN address before networkd has assigned it.
+        "net.ipv4.ip_nonlocal_bind" = true;
+      };
+
+      systemd.network = {
+        enable = true;
+        networks = {
+          "10-wan" = {
+            matchConfig.Name = cfg.wan.interface;
+            networkConfig.DHCP = "ipv4";
+            # Use our own DNS, not the ISP's.
+            dhcpV4Config.UseDNS = false;
+            linkConfig.RequiredForOnline = "routable";
+            # Upload shaping (bufferbloat). NAT lets CAKE see LAN hosts behind the
+            # masquerade so each one gets a fair share; the ACK filter helps on
+            # asymmetric lines.
+            cakeConfig = lib.mkIf (cfg.sqm.upload != null) (
+              framing
+              // {
+                Bandwidth = cfg.sqm.upload;
+                NAT = true;
+                FlowIsolationMode = "dual-src-host";
+                AckFilter = true;
+              }
+            );
+          };
+          "20-lan" = {
+            matchConfig.Name = cfg.lan.interface;
+            address = [ cfg.lan.address ];
+            networkConfig.ConfigureWithoutCarrier = true;
+            linkConfig.RequiredForOnline = "no";
+            # Download shaping: traffic leaving towards the LAN, fair per LAN host.
+            cakeConfig = lib.mkIf (cfg.sqm.download != null) (
+              framing
+              // {
+                Bandwidth = cfg.sqm.download;
+                FlowIsolationMode = "dual-dst-host";
+              }
+            );
+          };
+        };
+      };
+
+      services.dnsmasq = {
+        enable = true;
+        resolveLocalQueries = false;
+        settings = {
+          interface = cfg.lan.interface;
+          bind-dynamic = true;
+          port = dnsmasqPort;
+          # Only LAN names; everything else is AdGuard's job.
+          no-resolv = true;
+          local = "/${cfg.lan.domain}/";
+          domain = cfg.lan.domain;
+          expand-hosts = true;
+          # /etc/hosts maps the router's own name to 127.0.0.2, which the LAN
+          # mustn't see; publish its LAN address instead.
+          no-hosts = true;
+          host-record = "${config.networking.hostName}.${cfg.lan.domain},${config.networking.hostName},${lanAddress}";
+          dhcp-authoritative = true;
+          dhcp-range = "${cfg.lan.dhcpRange},24h";
+          dhcp-option = [
+            "option:router,${lanAddress}"
+            "option:dns-server,${lanAddress}"
+          ];
+          dhcp-host = map (
+            l:
+            lib.concatStringsSep "," (
+              lib.optional (l.mac != null) l.mac
+              ++ [
+                l.name
+                l.ip
+              ]
+            )
+          ) cfg.lan.staticLeases;
+        };
+      };
+
+      services.adguardhome.settings = {
+        dns = {
+          # Answer the LAN as well as ZeroTier.
+          bind_hosts = [ lanAddress ];
+          upstream_dns = [ "[/${cfg.lan.domain}/]${lanAddress}:${toString dnsmasqPort}" ];
+          # Reverse lookups for LAN addresses also come from dnsmasq.
+          use_private_ptr_resolvers = true;
+          local_ptr_upstreams = [ "${lanAddress}:${toString dnsmasqPort}" ];
+        };
+      };
+    }
+  );
 }

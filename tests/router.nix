@@ -65,6 +65,8 @@
         enable = true;
         wan.interface = "eth1";
         lan.interface = "eth2";
+        # Upload and DOCSIS come from network.nix; also shape download here.
+        sqm.download = "200M";
         # Stand-in for the real server at .4, matched by the hostname it sends.
         lan.staticLeases = [
           {
@@ -154,5 +156,10 @@
         isp.fail(f"dig +time=2 +tries=1 example.test @{wan}")
         isp.fail("dig +time=2 +tries=1 example.test @10.97.80.1")
         isp.fail("dig +time=2 +tries=1 -p 53053 server.internal @10.97.80.1")
+
+    with subtest("CAKE shapes both directions"):
+        router.succeed("tc qdisc show dev eth1 | grep -E 'cake .*bandwidth 85Mbit.*dual-srchost.*nat.*ack-filter'")
+        router.succeed("tc qdisc show dev eth1 | grep -E 'overhead 18 .*mpu 64'")
+        router.succeed("tc qdisc show dev eth2 | grep -E 'cake .*bandwidth 200Mbit.*dual-dsthost'")
   '';
 }

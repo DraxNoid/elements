@@ -8,6 +8,15 @@
       domain = "internal";
       dhcpRange = "10.97.80.100,10.97.80.245";
     };
+    # Ziggo cable. Measured from hydrogen (behind OPNsense) on 25 Dec 2026:
+    # 459 down / 90 up, ping 11 ms idle, up to 41 ms under load (grade B).
+    # Download stays unshaped until it is measured through this router: if
+    # the plan is faster than 459, OPNsense was the limit, not the line.
+    sqm = {
+      docsis = true;
+      upload = "85M";
+    };
+
     # nginx (draxcloud.xyz) and the Minecraft server on 10.97.80.4.
     portForwards = [
       {
