@@ -12,7 +12,8 @@
   config = lib.mkIf config.elements.yazi.enable {
     # dependancies
     home.packages = with pkgs; [
-      glib
+      glib # gio, which the gvfs plugin drives
+      libsecret # secret-tool, so mount passwords are kept in the keyring
     ];
 
     programs.yazi = {
@@ -25,20 +26,12 @@
         };
       };
       plugins = {
-        gvfs = ./plugins/gvfs;
+        # Packaged in nixpkgs, so it keeps up with yazi's plugin API.
+        inherit (pkgs.yaziPlugins) gvfs;
       };
       keymap = {
         mgr.prepend_keymap = [
           # Mount
-          {
-            on = [
-              "M"
-              "m"
-            ];
-            run = "plugin gvfs -- select-then-mount";
-            desc = "Select device then mount";
-          }
-          # or this if you want to jump to mountpoint after mounted
           {
             on = [
               "M"
@@ -61,15 +54,7 @@
             desc = "Remount device under cwd";
           }
 
-          {
-            on = [
-              "M"
-              "u"
-            ];
-            run = "plugin gvfs -- select-then-unmount";
-            desc = "Select device then unmount";
-          }
-          # Or this if you want to unmount and eject device.
+          # Unmount, ejecting where the device supports it.
           #   -> Ejected device can safely be removed.
           #   -> Ejecting a device will unmount all paritions/volumes under it.
           #   -> Fallback to normal unmount if not supported by device.
@@ -141,14 +126,6 @@
           }
 
           # Jump
-          {
-            on = [
-              "g"
-              "m"
-            ];
-            run = "plugin gvfs -- jump-to-device";
-            desc = "Select device then jump to its mount point";
-          }
           # If you use `x-systemd.automount` in /etc/fstab or manually added automount unit,
           # then you can use `--automount` argument to auto mount device before jump.
           # Otherwise it won't show up in the jump list.
