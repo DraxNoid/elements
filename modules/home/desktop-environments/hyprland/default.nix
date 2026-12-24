@@ -16,6 +16,7 @@
     ./clipse.nix
     ./mako.nix
     ./battery-warning.nix
+    ./easyeffects.nix
   ];
   options.elements = {
     hyprland-de.enable = lib.mkEnableOption "enables hyprland-de";
@@ -32,5 +33,6 @@
     elements.clipse.enable = lib.mkDefault true;
     elements.mako.enable = lib.mkDefault true;
     elements.battery-warning.enable = lib.mkDefault true;
+    elements.easyeffects.enable = lib.mkDefault true;
   };
 }
