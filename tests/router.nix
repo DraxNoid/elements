@@ -71,7 +71,7 @@
         adblock.devices = [
           {
             name = "phone";
-            ids = [ "10.97.80.20" ];
+            ids = [ "10.97.80.30" ];
           }
         ];
         # Stand-in for the real server at .4, matched by the hostname it sends.
@@ -82,7 +82,7 @@
           }
           {
             name = "phone";
-            ip = "10.97.80.20";
+            ip = "10.97.80.30";
           }
         ];
       };
@@ -158,7 +158,7 @@
         server.wait_until_succeeds("dig +short example.test | grep -qx 10.0.0.1", timeout=60)
 
     with subtest("only listed devices get ad blocking"):
-        phone.wait_until_succeeds("ip -4 addr show eth1 | grep -q 'inet 10.97.80.20/24'", timeout=90)
+        phone.wait_until_succeeds("ip -4 addr show eth1 | grep -q 'inet 10.97.80.30/24'", timeout=90)
         phone.succeed("dig +short ads.test @10.97.80.1 | grep -qx 0.0.0.0")
         # The unlisted server (e.g. a housemate testing ads) gets the real answer.
         server.succeed("dig +short ads.test @10.97.80.1 | grep -qx 10.0.0.1")

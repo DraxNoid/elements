@@ -12,6 +12,14 @@ in
       subnet = "10.97.80.0/24";
       domain = "internal";
       dhcpRange = "10.97.80.100,10.97.80.245";
+      # Devices with ad blocking (see adblock below) need a fixed address.
+      staticLeases = [
+        {
+          name = "pixel";
+          mac = "64:9d:38:c6:6f:a2";
+          ip = "10.97.80.20";
+        }
+      ];
     };
     # Ziggo cable. Measured from hydrogen (behind OPNsense) on 25 Dec 2026:
     # 459 down / 90 up, ping 11 ms idle, up to 41 ms under load (grade B).
@@ -35,8 +43,12 @@ in
             "boron"
           ];
         }
-        # Phone, TV and MacBook: give each a static lease (lan.staticLeases, by MAC),
-        # then list it here, e.g. { name = "phone"; ids = [ "10.97.80.20" ]; }
+        {
+          name = "pixel";
+          ids = [ "10.97.80.20" ];
+        }
+        # TV and MacBook: give each a static lease above (by MAC), then list
+        # it here the same way.
       ];
     };
 
