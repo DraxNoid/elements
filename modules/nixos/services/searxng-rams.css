@@ -1,0 +1,229 @@
+/* SearXNG in the rams palette: warm paper, ink, grey labels, one orange
+   signal, hairlines instead of shadows. Injected by nginx on hydrogen. */
+
+@font-face {
+  font-family: "Inter rams";
+  src: url("/rams/inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html:root.theme-auto,
+html:root.theme-light,
+html:root.theme-dark {
+  --paper: #edebe6;
+  --body: #e4e1db;
+  --line: #cbc7bf;
+  --label: #8a8780;
+  --ink: #1e1e1e;
+  --signal: #ef5b0c;
+
+  --color-base-font: var(--ink);
+  --color-base-font-rgb: 30, 30, 30;
+  --color-base-background: var(--paper);
+  --color-base-background-mobile: var(--paper);
+  --color-url-font: var(--ink);
+  --color-url-visited-font: var(--label);
+  --color-header-background: var(--paper);
+  --color-header-border: var(--line);
+  --color-footer-background: var(--paper);
+  --color-footer-border: var(--line);
+  --color-sidebar-border: var(--line);
+  --color-sidebar-font: var(--ink);
+  --color-sidebar-background: var(--paper);
+  --color-backtotop-font: var(--ink);
+  --color-backtotop-border: var(--line);
+  --color-backtotop-background: var(--paper);
+  --color-btn-background: var(--signal);
+  --color-btn-font: var(--paper);
+  --color-show-btn-background: var(--body);
+  --color-show-btn-font: var(--ink);
+  --color-search-border: var(--line);
+  --color-search-shadow: none;
+  --color-search-background: var(--paper);
+  --color-search-font: var(--ink);
+  --color-search-background-hover: var(--signal);
+  --color-categories-item-selected-font: var(--ink);
+  --color-categories-item-border-selected: var(--signal);
+  --color-autocomplete-font: var(--ink);
+  --color-autocomplete-border: var(--line);
+  --color-autocomplete-shadow: none;
+  --color-autocomplete-background: var(--paper);
+  --color-autocomplete-background-hover: var(--body);
+  --color-answer-font: var(--ink);
+  --color-answer-background: var(--paper);
+  --color-result-keyvalue-col-table: var(--body);
+  --color-result-keyvalue-odd: var(--body);
+  --color-result-keyvalue-even: var(--paper);
+  --color-result-background: var(--paper);
+  --color-result-border: var(--line);
+  --color-result-url-font: var(--label);
+  --color-result-vim-selected: var(--body);
+  --color-result-vim-arrow: var(--signal);
+  --color-result-description-highlight-font: var(--ink);
+  --color-result-link-font: var(--ink);
+  --color-result-link-font-highlight: var(--ink);
+  --color-result-link-visited-font: var(--label);
+  --color-result-publishdate-font: var(--label);
+  --color-result-engines-font: var(--label);
+  --color-result-search-url-border: var(--line);
+  --color-result-search-url-font: var(--ink);
+  --color-result-image-span-font: var(--ink);
+  --color-result-image-background: var(--paper);
+  --color-settings-tr-hover: var(--body);
+  --color-settings-engine-description-font: var(--label);
+  --color-settings-table-group-background: var(--body);
+  --color-toolkit-badge-background: var(--label);
+  --color-toolkit-kbd-background: var(--ink);
+  --color-toolkit-dialog-border: var(--line);
+  --color-toolkit-dialog-background: var(--paper);
+  --color-toolkit-tabs-label-border: var(--paper);
+  --color-toolkit-tabs-section-border: var(--line);
+  --color-toolkit-select-background: var(--body);
+  --color-toolkit-select-border: var(--line);
+  --color-toolkit-select-background-hover: var(--line);
+  --color-toolkit-input-text-font: var(--ink);
+  --color-toolkit-checkbox-onoff-off-background: var(--line);
+  --color-toolkit-checkbox-onoff-on-background: var(--line);
+  --color-toolkit-checkbox-onoff-on-mark-background: var(--signal);
+  --color-toolkit-checkbox-onoff-off-mark-background: var(--label);
+  --color-toolkit-checkbox-label-background: var(--line);
+  --color-toolkit-checkbox-label-border: var(--line);
+  --color-toolkit-checkbox-input-border: var(--signal);
+  --color-toolkit-engine-tooltip-border: var(--line);
+  --color-toolkit-engine-tooltip-background: var(--paper);
+  --color-favicon-background-color: var(--body);
+  --color-favicon-border-color: var(--line);
+  --color-line-number: var(--label);
+  color-scheme: light;
+}
+
+html,
+body,
+input,
+button,
+select,
+textarea {
+  font-family: "Inter rams", Inter, sans-serif !important;
+  font-feature-settings: "tnum";
+}
+
+/* Wordmark: the instance name, set like a Braun label. */
+.index .title {
+  background: none !important;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.index .title::after {
+  content: "search";
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--label);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Search field: a flat hairline box, square corners, orange button. */
+.search_box {
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.search_box:focus-within {
+  border-color: var(--ink) !important;
+}
+#send_search {
+  border-radius: 0 !important;
+  background: var(--signal) !important;
+  color: var(--paper) !important;
+}
+#clear_search {
+  color: var(--label) !important;
+}
+
+/* Categories: small spaced capitals; the active one gets the orange rule. */
+.category_button,
+#categories .category label {
+  font-size: 0.7rem !important;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--label) !important;
+  border-radius: 0 !important;
+}
+.category_button.selected,
+#categories input:checked + label {
+  color: var(--ink) !important;
+  border-bottom: 2px solid var(--signal) !important;
+}
+
+/* Results: no cards, just a hairline between them. */
+.result {
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 1rem 0 !important;
+  margin: 0 !important;
+}
+.result h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.result h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
+}
+.result .url_wrapper,
+.result .engines,
+.result .engines span,
+.result .cache_link {
+  font-size: 0.72rem !important;
+  letter-spacing: 0.04em;
+  color: var(--label) !important;
+}
+.result .content {
+  line-height: 1.55;
+}
+.highlight {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Sidebar, infoboxes, answers: same flat treatment. */
+#infoboxes .infobox,
+#answers,
+#sidebar .infobox,
+#suggestions,
+#engines_msg {
+  border: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--paper) !important;
+}
+
+/* Pagination and buttons. */
+#pagination button,
+#pagination input,
+input[type="submit"],
+.button {
+  border-radius: 0 !important;
+  border: 1px solid var(--line) !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
+#pagination .page_number_current {
+  border-color: var(--signal) !important;
+  color: var(--signal) !important;
+}
+
+a {
+  color: var(--ink);
+}
+::selection {
+  background: var(--signal);
+  color: var(--paper);
+}
