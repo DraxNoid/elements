@@ -19,6 +19,11 @@
       };
     }
 
+    (lib.mkIf (!config.elements.router.enable) {
+      # While OPNsense still routes, it knows the LAN's *.internal names.
+      services.adguardhome.settings.dns.upstream_dns = [ "[/internal/]10.97.80.1" ];
+    })
+
     (lib.mkIf config.elements.router.enable {
       # Remote access to the LAN and an exit node, as on OPNsense. The first
       # time, run `sudo tailscale up` once on hydrogen to log in.

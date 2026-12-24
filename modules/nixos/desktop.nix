@@ -8,6 +8,10 @@
       wifi.macAddress = "stable";
       wifi.scanRandMacAddress = true;
       ethernet.macAddress = "stable";
+      # Don't hand DHCP-provided DNS (OPNsense, hotel Wi-Fi, ...) to resolved:
+      # it would get the "internal" routing domain and a default route, so
+      # queries would leak around dnsproxy in plaintext. Only 127.0.0.1:5335.
+      dns = lib.mkForce "none";
     };
     # resolved hands everything to the local dnsproxy below.
     nameservers = [ "127.0.0.1:5335" ];
