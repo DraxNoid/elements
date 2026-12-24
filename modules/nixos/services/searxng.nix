@@ -3,6 +3,8 @@
 # front to add the rams look (./searxng-rams.css) on top of SearXNG's theme.
 { config, pkgs, ... }:
 let
+  # Changes with the stylesheet, so browsers fetch a new one despite the long cache.
+  cssVersion = builtins.substring 0 12 (builtins.hashFile "sha256" ./searxng-rams.css);
   rams = pkgs.runCommand "searxng-rams" { } ''
     mkdir -p $out
     cp ${./searxng-rams.css} $out/searxng.css
@@ -58,7 +60,7 @@ in
         extraConfig = ''
           # sub_filter can only rewrite uncompressed pages.
           proxy_set_header Accept-Encoding "";
-          sub_filter '</head>' '<link rel="stylesheet" href="/rams/searxng.css"></head>';
+          sub_filter '</head>' '<link rel="stylesheet" href="/rams/searxng.css?v=${cssVersion}"></head>';
           sub_filter_once on;
         '';
       };
