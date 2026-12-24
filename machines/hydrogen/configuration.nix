@@ -22,6 +22,22 @@
     (lib.mkIf (!config.elements.router.enable) {
       # While OPNsense still routes, it knows the LAN's *.internal names.
       services.adguardhome.settings.dns.upstream_dns = [ "[/internal/]10.97.80.1" ];
+      # Until hydrogen runs dnsmasq, serve the overrides to clan machines as
+      # AdGuard rewrites (OPNsense's Unbound has them for the rest of the LAN).
+      services.adguardhome.settings.filtering.rewrites = lib.concatLists (
+        lib.mapAttrsToList (domain: ip: [
+          {
+            inherit domain;
+            answer = ip;
+            enabled = true;
+          }
+          {
+            domain = "*.${domain}";
+            answer = ip;
+            enabled = true;
+          }
+        ]) config.elements.router.dnsOverrides
+      );
     })
 
     (lib.mkIf config.elements.router.enable {

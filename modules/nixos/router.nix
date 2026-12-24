@@ -31,6 +31,11 @@ in
         example = "10.97.80.1/24";
         description = "The router's LAN address with prefix.";
       };
+      subnet = mkOption {
+        type = types.str;
+        example = "10.97.80.0/24";
+        description = "The LAN as a network address with prefix.";
+      };
       domain = mkOption {
         type = types.str;
         default = "internal";
@@ -101,6 +106,41 @@ in
         description = "CAKE limit for traffic out of the WAN, about 95% of the measured upload speed.";
       };
       docsis = lib.mkEnableOption "cable (DOCSIS) framing overhead, e.g. Ziggo";
+    };
+
+    dnsOverrides = mkOption {
+      type = types.attrsOf types.str;
+      default = { };
+      example = {
+        "draxcloud.xyz" = "10.97.80.4";
+      };
+      description = ''
+        Domains (and their subdomains) answered with a LAN address for every
+        device, so traffic to your own servers stays inside the house. Served
+        by dnsmasq, not AdGuard rewrites, which unfiltered devices would skip.
+      '';
+    };
+
+    adblock = {
+      onlyListed = lib.mkEnableOption ''
+        ad blocking only for the devices in `adblock.devices`; every other LAN
+        device gets unfiltered DNS (e.g. a housemate testing apps with ads)
+      '';
+      devices = mkOption {
+        type = types.listOf (
+          types.submodule {
+            options = {
+              name = mkOption { type = types.str; };
+              ids = mkOption {
+                type = types.listOf types.str;
+                description = "Addresses AdGuard knows the device by (give LAN devices a static lease).";
+              };
+            };
+          }
+        );
+        default = [ ];
+        description = "Devices that get AdGuard's blocklists.";
+      };
     };
   };
 
@@ -203,6 +243,7 @@ in
           # /etc/hosts maps the router's own name to 127.0.0.2, which the LAN
           # mustn't see; publish its LAN address instead.
           no-hosts = true;
+          address = lib.mapAttrsToList (domain: ip: "/${domain}/${ip}") cfg.dnsOverrides;
           host-record = "${config.networking.hostName}.${cfg.lan.domain},${config.networking.hostName},${lanAddress}";
           dhcp-authoritative = true;
           dhcp-range = "${cfg.lan.dhcpRange},24h";
@@ -227,11 +268,31 @@ in
         dns = {
           # Answer the LAN as well as ZeroTier.
           bind_hosts = [ lanAddress ];
-          upstream_dns = [ "[/${cfg.lan.domain}/]${lanAddress}:${toString dnsmasqPort}" ];
+          upstream_dns = map (domain: "[/${domain}/]${lanAddress}:${toString dnsmasqPort}") (
+            [ cfg.lan.domain ] ++ lib.attrNames cfg.dnsOverrides
+          );
           # Reverse lookups for LAN addresses also come from dnsmasq.
           use_private_ptr_resolvers = true;
           local_ptr_upstreams = [ "${lanAddress}:${toString dnsmasqPort}" ];
         };
+        # A device listed by its exact address beats the LAN-wide entry, so
+        # only listed devices get the blocklists when onlyListed is set.
+        clients.persistent =
+          map (d: {
+            inherit (d) name ids;
+            use_global_settings = true;
+            use_global_blocked_services = true;
+          }) cfg.adblock.devices
+          ++ lib.optional cfg.adblock.onlyListed {
+            name = "rest of the LAN (unfiltered)";
+            ids = [ cfg.lan.subnet ];
+            use_global_settings = false;
+            filtering_enabled = false;
+            parental_enabled = false;
+            safebrowsing_enabled = false;
+            safe_search.enabled = false;
+            use_global_blocked_services = true;
+          };
       };
     }
   );

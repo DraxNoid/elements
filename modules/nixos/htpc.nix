@@ -11,14 +11,17 @@ in
   # Jovian only supports nixos-unstable and its top-level module asserts that.
   # Import its modules without that check, and build its packages from
   # nixpkgs-unstable while the rest of the system stays on the stable release.
-  imports = map (m: "${inputs.jovian}/modules/${m}") [
-    "decky-loader.nix"
-    "devices"
-    "jovian"
-    "hardware"
-    "steam"
-    "steamos"
-  ];
+  imports =
+    map (m: "${inputs.jovian}/modules/${m}") [
+      "decky-loader.nix"
+      "devices"
+      "jovian"
+      "hardware"
+      "steam"
+      "steamos"
+    ]
+    # Ad blocking through AdGuard on hydrogen, like the other clan machines.
+    ++ [ ./private-dns.nix ];
 
   nixpkgs.overlays = lib.mkAfter [
     (final: prev: {

@@ -67,28 +67,52 @@
         lan.interface = "eth2";
         # Upload and DOCSIS come from network.nix; also shape download here.
         sqm.download = "200M";
+        # Like your phone: listed, so it gets ad blocking; the server is not.
+        adblock.devices = [
+          {
+            name = "phone";
+            ids = [ "10.97.80.20" ];
+          }
+        ];
         # Stand-in for the real server at .4, matched by the hostname it sends.
         lan.staticLeases = [
           {
             name = "server";
             ip = "10.97.80.4";
           }
+          {
+            name = "phone";
+            ip = "10.97.80.20";
+          }
         ];
       };
 
       # No real internet in the sandbox: forward to the fake ISP and skip blocklist downloads.
+      # (The router's own per-domain routes to dnsmasq still apply.)
+      elements.adguard.upstreams = [ "10.0.0.1" ];
       services.adguardhome.settings = {
-        dns = {
-          upstream_dns = lib.mkForce [
-            "10.0.0.1"
-            "[/internal/]10.97.80.1:53053"
-          ];
-          bootstrap_dns = lib.mkForce [ "10.0.0.1" ];
-        };
+        dns.bootstrap_dns = lib.mkForce [ "10.0.0.1" ];
         filters = lib.mkForce [ ];
         user_rules = [ "||ads.test^" ];
       };
     };
+
+    # A listed device (ad blocking on), next to the unlisted server.
+    phone =
+      { pkgs, ... }:
+      {
+        virtualisation.vlans = [ 2 ];
+        networking = {
+          interfaces = lib.mkForce { };
+          useNetworkd = true;
+          useDHCP = false;
+        };
+        systemd.network.networks."10-lan" = {
+          matchConfig.Name = "eth1";
+          networkConfig.DHCP = "ipv4";
+        };
+        environment.systemPackages = [ pkgs.dnsutils ];
+      };
 
     server =
       { pkgs, ... }:
@@ -133,8 +157,11 @@
         server.wait_until_succeeds("resolvectl dns eth1 | grep -q 10.97.80.1")
         server.wait_until_succeeds("dig +short example.test | grep -qx 10.0.0.1", timeout=60)
 
-    with subtest("AdGuard blocks listed domains"):
-        server.succeed("dig +short ads.test @10.97.80.1 | grep -qx 0.0.0.0")
+    with subtest("only listed devices get ad blocking"):
+        phone.wait_until_succeeds("ip -4 addr show eth1 | grep -q 'inet 10.97.80.20/24'", timeout=90)
+        phone.succeed("dig +short ads.test @10.97.80.1 | grep -qx 0.0.0.0")
+        # The unlisted server (e.g. a housemate testing ads) gets the real answer.
+        server.succeed("dig +short ads.test @10.97.80.1 | grep -qx 10.0.0.1")
 
     with subtest("LAN names and draxcloud.xyz resolve inside the house"):
         server.wait_until_succeeds("dig +short server.internal @10.97.80.1 | grep -qx 10.97.80.4", timeout=30)

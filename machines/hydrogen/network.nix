@@ -1,10 +1,15 @@
 # Hydrogen's home network, carried over from the OPNsense config (Dec 2026).
 # Shared by hydrogen itself and the router VM test, so the test checks these
 # exact values. Interfaces and `enable` are set where the hardware is known.
+{ lib, ... }:
+let
+  ztIp = m: lib.fileContents ../../vars/shared/zerotier-ip-${m}-zerotier/ip/value;
+in
 {
   elements.router = {
     lan = {
       address = "10.97.80.1/24";
+      subnet = "10.97.80.0/24";
       domain = "internal";
       dhcpRange = "10.97.80.100,10.97.80.245";
     };
@@ -15,6 +20,24 @@
     sqm = {
       docsis = true;
       upload = "85M";
+    };
+
+    # Ad blocking only for clan machines (by their ZeroTier address, home or
+    # away) and these devices; the rest of the LAN, e.g. a housemate testing
+    # apps with ads, gets unfiltered DNS.
+    adblock = {
+      onlyListed = true;
+      devices = [
+        {
+          name = "clan machines";
+          ids = map ztIp [
+            "beryllium"
+            "boron"
+          ];
+        }
+        # Phone, TV and MacBook: give each a static lease (lan.staticLeases, by MAC),
+        # then list it here, e.g. { name = "phone"; ids = [ "10.97.80.20" ]; }
+      ];
     };
 
     # nginx (draxcloud.xyz) and the Minecraft server on 10.97.80.4.
@@ -36,16 +59,5 @@
 
   # Inside the house draxcloud.xyz goes straight to the server, not out and
   # back through the WAN address (OPNsense had this as an Unbound override).
-  services.adguardhome.settings.filtering.rewrites = [
-    {
-      domain = "draxcloud.xyz";
-      answer = "10.97.80.4";
-      enabled = true;
-    }
-    {
-      domain = "*.draxcloud.xyz";
-      answer = "10.97.80.4";
-      enabled = true;
-    }
-  ];
+  elements.router.dnsOverrides."draxcloud.xyz" = "10.97.80.4";
 }
