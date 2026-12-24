@@ -13,8 +13,8 @@ let
     paper = "EDEBE6"; # bar, launcher, notifications
     body = "E4E1DB"; # wallpaper, selected rows
     line = "CBC7BF"; # hairlines, inactive borders
-    label = "8A8780"; # printed labels
-    ink = "1E1E1E"; # text, focused border
+    label = "8A8780"; # printed labels, focused border
+    ink = "1E1E1E"; # text
     signal = "EF5B0C"; # Braun orange: active and attention
     alarm = "C62D1F"; # failures
   };
@@ -174,9 +174,9 @@ in
         general = {
           gaps_in = lib.mkForce 3;
           gaps_out = lib.mkForce 6;
-          border_size = lib.mkForce 2;
+          border_size = lib.mkForce 1;
           col = lib.mkForce {
-            active_border = "rgba(${palette.ink}ff)";
+            active_border = "rgba(${palette.label}ff)";
             inactive_border = "rgba(${palette.line}ff)";
           };
         };
