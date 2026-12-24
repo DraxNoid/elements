@@ -83,6 +83,7 @@ tooltip label {
 #tray,
 #pulseaudio,
 #backlight,
+#custom-privacy,
 #network,
 #battery {
     padding: 0 12px;

@@ -16,6 +16,7 @@
         "pulseaudio",
         "pulseaudio#microphone",
         "backlight",
+        "custom/privacy",
         "network",
         "battery"
     ],
@@ -64,6 +65,12 @@
         "format": "<span foreground='#8A8780' letter_spacing='1200' size='small'>LUX</span> {percent}",
         "on-scroll-up": "brightnessctl set 5%+",
         "on-scroll-down": "brightnessctl set 5%-"
+    },
+    "custom/privacy": {
+        "exec": "waybar-privacy",
+        "return-type": "json",
+        "interval": 10,
+        "on-click": "xdg-open http://hydrogen.elements.internal:3000"
     },
     "network": {
         "format-wifi": "<span foreground='#8A8780' letter_spacing='1200' size='small'>NET</span> {essid}",

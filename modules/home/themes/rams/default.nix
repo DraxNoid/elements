@@ -22,6 +22,61 @@ let
   wallpaper = pkgs.runCommandLocal "rams-wallpaper.png" { nativeBuildInputs = [ pkgs.librsvg ]; } ''
     rsvg-convert --width 3840 --height 2160 ${./wallpaper.svg} --output $out
   '';
+
+  hydrogenIp = lib.fileContents ../../../../vars/shared/zerotier-ip-hydrogen-zerotier/ip/value;
+
+  # Waybar's PRIVACY module: whether a VPN hides our IP, and whether DNS goes
+  # through AdGuard on hydrogen or has fallen back to Quad9. Prints Waybar JSON.
+  privacyStatus = pkgs.writeShellApplication {
+    name = "waybar-privacy";
+    runtimeInputs = with pkgs; [
+      dnsutils
+      networkmanager
+      iproute2
+      gawk
+    ];
+    text = ''
+      lbl() { printf "<span foreground='#${palette.label}' letter_spacing='1200' size='small'>%s</span>" "$1"; }
+      warn() { printf "<span foreground='#${palette.signal}'>%s</span>" "$1"; }
+
+      # Proton (app or imported WireGuard/OpenVPN profile) shows up in NetworkManager.
+      vpn=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null \
+        | awk -F: '$2 ~ /^(wireguard|vpn|tun)$/ { print $1; exit }')
+      if [ -z "$vpn" ] && ip link show proton0 >/dev/null 2>&1; then vpn="Proton VPN"; fi
+
+      # Ask AdGuard itself, so this checks the service and not just the route.
+      if dig +short +time=1 +tries=1 @${hydrogenIp} hydrogen.elements.internal AAAA 2>/dev/null | grep -q .; then
+        dns=adguard
+      else
+        dns=quad9
+      fi
+
+      if [ -n "$vpn" ]; then
+        vpn_text="on"
+        vpn_tip="VPN: on ($vpn)"
+      else
+        vpn_text=$(warn off)
+        vpn_tip="VPN: off, sites see your real IP"
+      fi
+
+      if [ "$dns" = adguard ]; then
+        dns_text="hydrogen"
+        dns_tip="DNS: AdGuard on hydrogen, ads and trackers blocked"
+      else
+        dns_text="quad9"
+        dns_tip="DNS: hydrogen unreachable, Quad9 over DoH (encrypted, no ad blocking)"
+      fi
+
+      if [ -n "$vpn" ] && [ "$dns" = adguard ]; then class=safe
+      elif [ -n "$vpn" ]; then class=partial
+      else class=exposed
+      fi
+
+      text="$(lbl VPN) $vpn_text   $(lbl DNS) $dns_text"
+      printf '{"text":"%s","tooltip":"%s\\n%s","class":"%s"}\n' \
+        "$text" "$vpn_tip" "$dns_tip" "$class"
+    '';
+  };
 in
 {
   options.elements.rams = {
@@ -29,7 +84,10 @@ in
   };
 
   config = lib.mkIf config.elements.rams.enable {
-    home.packages = [ pkgs.inter ];
+    home.packages = [
+      pkgs.inter
+      privacyStatus
+    ];
 
     # These ports would layer catppuccin's colours over the ones set here.
     catppuccin = {
