@@ -66,11 +66,11 @@
           };
           SanitizeOnShutdown = {
             Cache = true;
-            Cookies = true;
+            Cookies = false;
             FormData = true;
             History = true;
-            Sessions = true;
-            OfflineApps = true;
+            Sessions = false;
+            OfflineApps = false;
             Locked = true;
           };
           DNSOverHTTPS = {
