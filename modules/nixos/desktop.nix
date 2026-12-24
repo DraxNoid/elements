@@ -38,7 +38,9 @@
         "149.112.112.112:53"
       ];
       timeout = "2s";
-      cache = true;
+      # No cache here: answers cached during a fallback would keep bypassing
+      # AdGuard after hydrogen is back. AdGuard and resolved cache anyway.
+      cache = false;
     };
   };
 
