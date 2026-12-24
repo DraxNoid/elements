@@ -285,7 +285,7 @@ in
 
         -- screenshot
         hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m window"))
-        hl.bind("Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m output"))
+        hl.bind("Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m output -m active"))
         hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("hyprshot --clipboard-only -m region"))
 
         -- focus with mainMod + arrow keys
