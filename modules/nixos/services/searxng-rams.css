@@ -12,9 +12,9 @@
 html:root.theme-auto,
 html:root.theme-light,
 html:root.theme-dark {
-  --paper: #edebe6;
-  --body: #e4e1db;
-  --line: #cbc7bf;
+  --paper: #fafaf9;
+  --body: #f1f1ef;
+  --line: #e2e1de;
   --label: #8a8780;
   --ink: #1e1e1e;
   --signal: #ef5b0c;
