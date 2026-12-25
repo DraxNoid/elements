@@ -5,6 +5,7 @@
     ../../modules/nixos/services/searxng.nix
     ../../modules/nixos/router.nix
     ./network.nix
+    ./zerotier-lan.nix
   ];
 
   config = lib.mkMerge [
