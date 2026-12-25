@@ -40,13 +40,46 @@
 
       # `burner`: a throwaway Mullvad Browser in a firejail sandbox. Its home is a
       # tmpfs, so it can't see your files and nothing it stores survives closing it.
+      # It first brings up the "proton" WireGuard connection (a Proton config
+      # imported into NetworkManager once, kept out of the repo) and takes it
+      # down again on exit if it started it. Without that connection it refuses
+      # to start, unless run as `burner --no-vpn`.
       (writeShellApplication {
         name = "burner";
+        runtimeInputs = [
+          networkmanager
+          libnotify
+        ];
         text = ''
-          exec /run/wrappers/bin/firejail \
+          vpn=proton
+          started=""
+          fail() {
+            echo "burner: $1" >&2
+            notify-send -u critical "burner" "$1" || true
+            exit 1
+          }
+
+          if [ "''${1:-}" = "--no-vpn" ]; then
+            shift
+          elif nmcli -t -f NAME connection show --active | grep -qx "$vpn"; then
+            :
+          elif nmcli -t -f NAME connection show | grep -qx "$vpn"; then
+            nmcli connection up id "$vpn" >/dev/null || fail "couldn't connect to Proton VPN"
+            started=1
+          else
+            fail "no \"$vpn\" VPN connection; import a Proton WireGuard config, or run burner --no-vpn"
+          fi
+
+          status=0
+          /run/wrappers/bin/firejail \
             --private \
             --private-tmp \
-            ${lib.getExe mullvad-browser} --new-instance "$@"
+            ${lib.getExe mullvad-browser} --new-instance "$@" || status=$?
+
+          if [ -n "$started" ]; then
+            nmcli connection down id "$vpn" >/dev/null || true
+          fi
+          exit "$status"
         '';
       })
     ];
