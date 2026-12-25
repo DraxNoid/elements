@@ -42,8 +42,8 @@
       # tmpfs, so it can't see your files and nothing it stores survives closing it.
       # Unless a VPN is already up, it first brings up the "proton" WireGuard
       # connection (a Proton config imported into NetworkManager once, kept out
-      # of the repo) and takes it down again on exit if it started it. Without that connection it refuses
-      # to start, unless run as `burner --no-vpn`.
+      # of the repo) and takes it down again on exit if it started it. Without
+      # that connection it refuses to start, unless run as `burner --no-vpn`.
       (writeShellApplication {
         name = "burner";
         runtimeInputs = [
@@ -74,7 +74,17 @@
           /run/wrappers/bin/firejail \
             --private \
             --private-tmp \
-            ${lib.getExe mullvad-browser} --new-instance "$@" || status=$?
+            ${
+              lib.getExe (
+                mullvad-browser.override {
+                  # Its profile is new every time, so it would show the
+                  # "display language set to English" bar on every start.
+                  extraPrefs = ''
+                    pref("intl.language_notification.shown", true);
+                  '';
+                }
+              )
+            } --new-instance "$@" || status=$?
 
           if [ -n "$started" ]; then
             nmcli connection down id "$vpn" >/dev/null || true
