@@ -83,5 +83,15 @@ in
       };
     };
 
+    # Lock before every suspend, so closing the lid locks the screen. hypridle
+    # holds a sleep delay lock until hyprlock is up, so the screen is never
+    # shown unlocked on wake. No idle timeouts.
+    services.hypridle = {
+      enable = true;
+      settings.general = {
+        lock_cmd = "pidof hyprlock || hyprlock";
+        before_sleep_cmd = "loginctl lock-session";
+      };
+    };
   };
 }
