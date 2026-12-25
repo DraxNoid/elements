@@ -166,6 +166,9 @@
 
   # Programs
   programs.hyprland.enable = true;
+  # hyprlock comes from home-manager, which can't add a PAM service; without
+  # one hyprlock falls back to su's, which rejects the right password.
+  security.pam.services.hyprlock = { };
   programs.nix-ld.enable = true;
 
   # File pickers ("Open file", "Save as") open yazi in a terminal instead of
