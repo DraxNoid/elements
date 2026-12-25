@@ -36,6 +36,25 @@
     extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
   };
 
+  # Tailscale client. Log in once with `sudo tailscale up`.
+  services.tailscale = {
+    enable = true;
+    # Loose reverse-path filtering, so hydrogen works as an exit node.
+    useRoutingFeatures = "client";
+    # Direct (unrelayed) connections.
+    openFirewall = true;
+    extraSetFlags = [
+      # Keep DNS on AdGuard through private-dns.nix.
+      "--accept-dns=false"
+      # No subnet routes: Tailscale's routing table comes before the main one,
+      # so hydrogen's 10.97.80.0/24 would take over the LAN at home too. Away
+      # from home ZeroTier reaches the server (machines/hydrogen/zerotier-lan.nix).
+      "--accept-routes=false"
+    ];
+  };
+  # Not a privacy VPN: keep it out of NetworkManager (and the bar's VPN status).
+  networking.networkmanager.unmanaged = [ "tailscale0" ];
+
   services.displayManager.autoLogin = {
     enable = true;
     user = "deuterium";

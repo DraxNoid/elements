@@ -41,7 +41,7 @@ let
 
       # Proton (app or imported WireGuard/OpenVPN profile) shows up in NetworkManager.
       vpn=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null \
-        | awk -F: '$2 ~ /^(wireguard|vpn|tun)$/ { print $1; exit }')
+        | awk -F: '$1 != "tailscale0" && $2 ~ /^(wireguard|vpn|tun)$/ { print $1; exit }')
       if [ -z "$vpn" ] && ip link show proton0 >/dev/null 2>&1; then vpn="Proton VPN"; fi
 
       # Ask AdGuard itself, so this checks the service and not just the route.
