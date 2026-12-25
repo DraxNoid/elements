@@ -16,6 +16,29 @@
       libsecret # secret-tool, so mount passwords are kept in the keyring
     ];
 
+    # The file-picker portal (enabled in the NixOS desktop module) runs yazi in
+    # a floating terminal for "Open file" / "Save as" dialogs.
+    xdg.configFile."xdg-desktop-portal-termfilechooser/config".text =
+      let
+        terminal = config.elements.shared.terminal;
+        class = "org.elements.filepicker";
+        termcmd =
+          if terminal == "ghostty" then
+            "ghostty --class=${class} -e"
+          else if terminal == "kitty" then
+            "kitty --class=${class}"
+          else
+            terminal;
+      in
+      ''
+        [filechooser]
+        cmd=${pkgs.xdg-desktop-portal-termfilechooser}/share/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh
+        default_dir=$HOME
+        env=TERMCMD=${termcmd}
+        open_mode=suggested
+        save_mode=last
+      '';
+
     programs.yazi = {
       enable = true;
       shellWrapperName = "y";

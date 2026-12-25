@@ -168,6 +168,19 @@
   programs.hyprland.enable = true;
   programs.nix-ld.enable = true;
 
+  # File pickers ("Open file", "Save as") open yazi in a terminal instead of
+  # the GTK dialog. Which terminal and wrapper is set in the yazi home module.
+  xdg.portal = {
+    extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
+    config.hyprland = {
+      default = [
+        "hyprland"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
+    };
+  };
+
   # Virtualization
   virtualisation.docker.enable = true;
 

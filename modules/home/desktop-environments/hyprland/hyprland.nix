@@ -388,6 +388,8 @@ in
         -- See https://wiki.hyprland.org/Configuring/Window-Rules/ for more
         -- See https://wiki.hyprland.org/Configuring/Workspace-Rules/ for workspace rules
         -- hl.window_rule({ name = "pip-float", match = { title = "^(Picture-in-Picture)$" }, float = true })
+        -- yazi opened as a file picker (class set in the yazi home module)
+        hl.window_rule({ name = "file-picker", match = { class = "^(org.elements.filepicker)$" }, float = true, size = "1100 700", center = true })
         hl.window_rule({ name = "discord", match = { class = "^(discord)$" }, workspace = "3 silent" })
       '';
     };

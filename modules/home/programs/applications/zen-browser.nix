@@ -94,6 +94,8 @@
           };
           Preferences = mkLockedAttrs {
             "browser.aboutConfig.showWarning" = false;
+            # Use the desktop's file picker (yazi, via the portal), not GTK's own.
+            "widget.use-xdg-desktop-portal.file-picker" = 1;
             "browser.tabs.warnOnClose" = false;
             "media.videocontrols.picture-in-picture.video-toggle.enabled" = true;
             "browser.tabs.hoverPreview.enabled" = true;
