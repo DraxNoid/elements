@@ -23,7 +23,13 @@
       systemd.network.links = {
         "10-wan" = {
           matchConfig.PermanentMACAddress = "52:54:00:bf:73:4a";
-          linkConfig.Name = "wan";
+          linkConfig = {
+            Name = "wan";
+            # Faster Tailscale forwarding (exit node, subnet route); see
+            # https://tailscale.com/s/ethtool-config-udp-gro
+            GenericReceiveOffloadUDPForwarding = true;
+            GenericReceiveOffloadList = false;
+          };
         };
         "10-lan" = {
           matchConfig.PermanentMACAddress = "52:54:00:bc:2f:24";
