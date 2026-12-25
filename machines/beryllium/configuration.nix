@@ -55,6 +55,26 @@
   # Not a privacy VPN: keep it out of NetworkManager (and the bar's VPN status).
   networking.networkmanager.unmanaged = [ "tailscale0" ];
 
+  # Closing the lid locks the screen but keeps everything running (e.g. work
+  # carries on in the bag). hypridle runs hyprlock on lock.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "lock";
+    HandleLidSwitchExternalPower = "lock";
+    HandleLidSwitchDocked = "ignore";
+  };
+  # With the lid closed nobody sees the low-battery notification, so suspend
+  # at 5% instead of dying at 0% (state stays in RAM; plug in and open to
+  # carry on). No hibernate: the swapfile has no resume setup.
+  services.upower = {
+    enable = true;
+    percentageLow = 15;
+    percentageCritical = 8;
+    percentageAction = 5;
+    criticalPowerAction = "Suspend";
+    # upower only allows Suspend as the critical action with this set.
+    allowRiskyCriticalPowerAction = true;
+  };
+
   services.displayManager.autoLogin = {
     enable = true;
     user = "deuterium";
