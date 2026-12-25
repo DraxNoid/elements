@@ -1,35 +1,60 @@
-# The home server, reachable from listed clan machines over ZeroTier when
+# Home services, reachable from listed clan machines over ZeroTier when
 # they're away from home.
 #
 # draxcloud.xyz resolves to 10.97.80.4 for clan machines everywhere (their
-# DNS is AdGuard on hydrogen, over ZeroTier). Away from home that address only
-# works through this route. The controller (hydrogen) gives each listed
-# machine a fixed IPv4 on ZeroTier and pushes a route to the LAN via hydrogen.
-# ZeroTier installs it with metric 5000, so at home the Wi-Fi/Ethernet route to
-# the LAN still wins and nothing changes there.
+# DNS is AdGuard on hydrogen, over ZeroTier), and the NAS mounts use LAN IPs.
+# Away from home those addresses only work through this route. The controller
+# (hydrogen) gives each listed machine a fixed IPv4 on ZeroTier and pushes a
+# route to the LAN via hydrogen. ZeroTier installs it with metric 5000, so at
+# home the Wi-Fi/Ethernet route to the LAN still wins and nothing changes there.
 #
 # Every clan machine tagged server/desktop/htpc joins ZeroTier, so the route
 # reaches them all. hydrogen only forwards traffic from the machines listed
 # below, matched by ZeroTier MAC and IP (a non-bridge member can't send with
-# another member's MAC), and only to the server's public ports. A new machine
-# gets nothing behind hydrogen until it's added here.
+# another member's MAC), and only to the services listed for each. A new
+# machine gets nothing behind hydrogen until it's added here.
 { pkgs, lib, ... }:
 let
   zt = "ztz4gjzxkz";
   subnet = "10.97.81.0/24";
   gateway = "10.97.81.1";
-  server = "10.97.80.4";
-  # The same ports the WAN forwards to the server (network.nix).
-  serverPorts = [
-    80
-    443
-    25565
+
+  # Services behind hydrogen: an address and its TCP ports.
+  server = {
+    name = "server";
+    addr = "10.97.80.4";
+    # The same ports the WAN forwards to the server (network.nix).
+    ports = [
+      80
+      443
+      25565
+    ];
+  };
+  # The QNAPs over NFS v4 (TCP 2049 only). They allow mounts by client IP, so
+  # each QNAP's NFS host access lists the machine's ZeroTier IPv4 below.
+  nas = [
+    {
+      name = "NAS3F26F7";
+      addr = "10.97.80.2";
+      ports = [ 2049 ];
+    }
+    {
+      name = "NAS51FBE9";
+      addr = "10.97.80.3";
+      ports = [ 2049 ];
+    }
   ];
 
-  # Machines allowed through, with their fixed ZeroTier IPv4.
+  # Machines allowed through: their fixed ZeroTier IPv4 and what they reach.
   allowed = {
-    beryllium = "10.97.81.2";
-    boron = "10.97.81.3";
+    beryllium = {
+      ip = "10.97.81.2";
+      reach = [ server ] ++ nas;
+    };
+    boron = {
+      ip = "10.97.81.3";
+      reach = [ server ];
+    };
   };
 
   networkId = lib.fileContents ../../vars/shared/zerotier-network-zerotier/network-id/value;
@@ -68,7 +93,7 @@ let
     lib.concatStringsSep ":" ([ (hex2 first) ] ++ rest);
 
   # Members whose fixed IPv4 the controller hands out, hydrogen included.
-  assignments = allowed // {
+  assignments = lib.mapAttrs (_: a: a.ip) allowed // {
     hydrogen = gateway;
   };
 in
@@ -119,10 +144,15 @@ in
   };
 
   networking.firewall.extraForwardRules = lib.concatStrings (
-    lib.mapAttrsToList (m: ip: ''
-      iifname "${zt}" ether saddr ${ztMac m} ip saddr ${ip} ip daddr ${server} tcp dport { ${
-        lib.concatMapStringsSep ", " toString serverPorts
-      } } accept comment "${m} over ZeroTier"
-    '') allowed
+    lib.concatLists (
+      lib.mapAttrsToList (
+        m: a:
+        map (t: ''
+          iifname "${zt}" ether saddr ${ztMac m} ip saddr ${a.ip} ip daddr ${t.addr} tcp dport { ${
+            lib.concatMapStringsSep ", " toString t.ports
+          } } accept comment "${m} to ${t.name} over ZeroTier"
+        '') a.reach
+      ) allowed
+    )
   );
 }
