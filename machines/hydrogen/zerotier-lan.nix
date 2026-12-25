@@ -13,11 +13,17 @@
 # below, matched by ZeroTier MAC and IP (a non-bridge member can't send with
 # another member's MAC), and only to the services listed for each. A new
 # machine gets nothing behind hydrogen until it's added here.
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   zt = "ztz4gjzxkz";
   subnet = "10.97.81.0/24";
   gateway = "10.97.81.1";
+  lanAddress = lib.head (lib.splitString "/" config.elements.router.lan.address);
 
   # Services behind hydrogen: an address and its TCP ports.
   server = {
@@ -30,18 +36,22 @@ let
       25565
     ];
   };
-  # The QNAPs over NFS v4 (TCP 2049 only). They allow mounts by client IP, so
-  # each QNAP's NFS host access lists the machine's ZeroTier IPv4 below.
+  # The QNAPs over NFS v4 (TCP 2049 only). They allow mounts by client IP and
+  # trust the home LAN (10.97.80.*), so this traffic leaves hydrogen from its
+  # LAN address (snat). The QNAPs need no ZeroTier entries; they see these
+  # mounts as hydrogen.
   nas = [
     {
       name = "NAS3F26F7";
       addr = "10.97.80.2";
       ports = [ 2049 ];
+      snat = true;
     }
     {
       name = "NAS51FBE9";
       addr = "10.97.80.3";
       ports = [ 2049 ];
+      snat = true;
     }
   ];
 
@@ -155,4 +165,26 @@ in
       ) allowed
     )
   );
+
+  # Rewrite the source of traffic to `snat` services to hydrogen's LAN address.
+  networking.nftables.tables.zerotier-lan-snat = {
+    family = "ip";
+    content = ''
+      chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        ${lib.concatStrings (
+          lib.concatLists (
+            lib.mapAttrsToList (
+              m: a:
+              map (t: ''
+                oifname "${config.elements.router.lan.interface}" ip saddr ${a.ip} ip daddr ${t.addr} tcp dport { ${
+                  lib.concatMapStringsSep ", " toString t.ports
+                } } snat to ${lanAddress} comment "${m} to ${t.name}"
+              '') (lib.filter (t: t.snat or false) a.reach)
+            ) allowed
+          )
+        )}
+      }
+    '';
+  };
 }
