@@ -79,8 +79,13 @@
                 mullvad-browser.override {
                   # Its profile is new every time, so it would show the
                   # "display language set to English" bar on every start.
+                  # Letterboxing (page area rounded to 200x100 steps against
+                  # fingerprinting) stays on; the page just sits at the top
+                  # with a plain margin instead of centred in a gradient.
                   extraPrefs = ''
                     pref("intl.language_notification.shown", true);
+                    pref("privacy.resistFingerprinting.letterboxing.vcenter", false);
+                    pref("privacy.resistFingerprinting.letterboxing.gradient", false);
                   '';
                 }
               )
