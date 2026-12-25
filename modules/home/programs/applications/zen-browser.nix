@@ -76,7 +76,9 @@
           DNSOverHTTPS = {
             Enabled = !config.elements.zen-browser.systemDns;
             ProviderURL = "https://dns.quad9.net/dns-query";
-            Fallback = false;
+            # Firefox applies Fallback = false (strict DoH, trr.mode 3) even when
+            # Enabled is false, so only set it when Zen's own DoH is on.
+            Fallback = config.elements.zen-browser.systemDns;
             Locked = true;
             # Clan machine names and mDNS still go through the system resolver.
             ExcludedDomains = [
