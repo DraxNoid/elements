@@ -9,13 +9,33 @@
 
   config = lib.mkMerge [
     {
-      # Hydrogen is the home router (QNAP VM: ens4 on the WAN virtual switch,
-      # ens3 on the LAN one). The settings in ./network.nix are tested by
-      # `nix build .#checks.x86_64-linux.router -L`.
+      # Hydrogen is the home router (QNAP VM: one card on the WAN virtual
+      # switch, one on the LAN one). The settings in ./network.nix are tested
+      # by `nix build .#checks.x86_64-linux.router -L`.
       elements.router = {
         enable = true;
-        wan.interface = "ens4";
-        lan.interface = "ens3";
+        wan.interface = "wan";
+        lan.interface = "lan";
+      };
+
+      # Name the cards by MAC, so changing the virtual card model (e1000 to
+      # VirtIO) or slot in Virtualization Station can't swap WAN and LAN.
+      systemd.network.links = {
+        "10-wan" = {
+          matchConfig.PermanentMACAddress = "52:54:00:bf:73:4a";
+          linkConfig.Name = "wan";
+        };
+        "10-lan" = {
+          matchConfig.PermanentMACAddress = "52:54:00:bc:2f:24";
+          linkConfig.Name = "lan";
+        };
+      };
+
+      # Start ZeroTier once the WAN is up; started earlier it came up OFFLINE
+      # (no root servers) and peers couldn't reach hydrogen until a restart.
+      systemd.services.zerotierone = {
+        wants = [ "network-online.target" ];
+        after = [ "network-online.target" ];
       };
     }
 
@@ -44,7 +64,7 @@
       # The router closes global ports; open what hydrogen needs per interface.
       networking.firewall.interfaces = {
         # Direct (unrelayed) ZeroTier and Tailscale connections.
-        ens4.allowedUDPPorts = [
+        wan.allowedUDPPorts = [
           9993
           41641
         ];
