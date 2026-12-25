@@ -215,6 +215,9 @@ in
                 Bandwidth = cfg.sqm.upload;
                 NAT = true;
                 FlowIsolationMode = "dual-src-host";
+                # Splitting large packets apart cost ~10% of the upload rate on
+                # hydrogen (QNAP VM) without lowering latency.
+                SplitGSO = false;
                 AckFilter = true;
               }
             );
@@ -230,6 +233,7 @@ in
               // {
                 Bandwidth = cfg.sqm.download;
                 FlowIsolationMode = "dual-dst-host";
+                SplitGSO = false;
               }
             );
           };
@@ -245,7 +249,9 @@ in
           port = dnsmasqPort;
           # Only LAN names; everything else is AdGuard's job.
           no-resolv = true;
-          local = "/${cfg.lan.domain}/";
+          # Answer these domains only from local data ("no IPv6 address" rather
+          # than REFUSED, as there is no upstream to ask).
+          local = map (d: "/${d}/") ([ cfg.lan.domain ] ++ lib.attrNames cfg.dnsOverrides);
           domain = cfg.lan.domain;
           expand-hosts = true;
           # /etc/hosts maps the router's own name to 127.0.0.2, which the LAN

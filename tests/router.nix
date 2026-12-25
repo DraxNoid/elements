@@ -170,6 +170,8 @@
         server.succeed("dig +short router.internal @10.97.80.1 | grep -qx 10.97.80.1")
         server.succeed("dig +short draxcloud.xyz @10.97.80.1 | grep -qx 10.97.80.4")
         server.succeed("dig +short cloud.draxcloud.xyz @10.97.80.1 | grep -qx 10.97.80.4")
+        # No IPv6 override: "exists, no AAAA" (NOERROR), not REFUSED.
+        server.succeed("dig AAAA draxcloud.xyz @10.97.80.1 | grep -q 'status: NOERROR'")
 
     with subtest("the LAN reaches the internet through NAT"):
         server.succeed("curl -sf --max-time 5 http://example.test | grep -q 'hello from the internet'")
@@ -191,7 +193,7 @@
         server.succeed("timeout 3 bash -c '</dev/tcp/10.97.80.1/22'")
 
     with subtest("CAKE shapes both directions"):
-        router.succeed("tc qdisc show dev eth1 | grep -E 'cake .*bandwidth 85Mbit.*dual-srchost.*nat.*ack-filter'")
+        router.succeed("tc qdisc show dev eth1 | grep -E 'cake .*bandwidth 92Mbit.*dual-srchost.*nat.*ack-filter.*no-split-gso'")
         router.succeed("tc qdisc show dev eth1 | grep -E 'overhead 18 .*mpu 64'")
         router.succeed("tc qdisc show dev eth2 | grep -E 'cake .*bandwidth 200Mbit.*dual-dsthost'")
   '';

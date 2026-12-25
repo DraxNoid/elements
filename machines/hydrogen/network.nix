@@ -21,13 +21,16 @@ in
         }
       ];
     };
-    # Ziggo cable. Measured from hydrogen (behind OPNsense) on 25 Dec 2026:
-    # 459 down / 90 up, ping 11 ms idle, up to 41 ms under load (grade B).
-    # Download stays unshaped until it is measured through this router: if
-    # the plan is faster than 459, OPNsense was the limit, not the line.
+    # Ziggo cable (gigabit plan). Measured on hydrogen, 25 Dec 2026:
+    # - upload: 96 Mbit/s unshaped, ping up to 48 ms under load; CAKE at 92M
+    #   gives 78 Mbit/s with ping 13 ms average, 18 ms max.
+    # - download: 709 Mbit/s on hydrogen (QNAP VM, VirtIO). Shaping it at
+    #   650M made things worse (CPU steal on the QNAP; the remaining lag on
+    #   the laptop comes from Wi-Fi, which router-side CAKE can't fix), so
+    #   download stays unshaped.
     sqm = {
       docsis = true;
-      upload = "85M";
+      upload = "92M";
     };
 
     # Ad blocking only for clan machines (by their ZeroTier address, home or
