@@ -9,6 +9,9 @@
     # it would get a routing domain and a default route, so queries would leak
     # around dnsproxy in plaintext. Only 127.0.0.1:5335.
     networkmanager.dns = lib.mkForce "none";
+    # dns=none only covers resolv.conf; this stops NetworkManager from also
+    # pushing each connection's DNS to resolved over D-Bus.
+    networkmanager.settings.main.systemd-resolved = false;
     # resolved hands everything to the local dnsproxy below.
     nameservers = [ "127.0.0.1:5335" ];
   };
