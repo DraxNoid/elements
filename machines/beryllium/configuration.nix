@@ -27,6 +27,10 @@
       };
     };
     kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-x86_64-v3;
+    # The SSD (PNY CS3030) doesn't come back from D3cold after s2idle: every
+    # resume it hung ~30 s ("Device not ready; aborting reset, CSTS=0x3") and
+    # apps froze on disk I/O. Don't let ACPI power it off during sleep.
+    kernelParams = [ "nvme.noacpi=1" ];
   };
 
   nixpkgs.overlays = [ self.inputs.nix-cachyos-kernel.overlays.pinned ];
