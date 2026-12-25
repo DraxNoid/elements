@@ -1,7 +1,36 @@
-{ lib, config, ... }:
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.elements.hyprland;
+
+  # The airplane key: let NetworkManager switch the radios, so it reconnects
+  # Wi-Fi by itself afterwards. (The kernel's own handling of the key is turned
+  # off in modules/nixos/desktop.nix; it blocked the radios behind
+  # NetworkManager's back.)
+  airplaneMode = pkgs.writeShellApplication {
+    name = "airplane-mode";
+    runtimeInputs = with pkgs; [
+      networkmanager
+      bluez
+      libnotify
+    ];
+    text = ''
+      if [ "$(nmcli radio wifi)" = enabled ]; then
+        nmcli radio all off
+        bluetoothctl power off >/dev/null || true
+        notify-send -t 2000 -h string:x-canonical-private-synchronous:airplane "Airplane mode on"
+      else
+        nmcli radio all on
+        bluetoothctl power on >/dev/null || true
+        notify-send -t 2000 -h string:x-canonical-private-synchronous:airplane "Airplane mode off"
+      fi
+    '';
+  };
 
   autostartApp =
     app:
@@ -47,7 +76,8 @@ in
           workspace = "1 silent";
         }
         {
-          exec = "terminal";
+          # Reopen the last Zellij session, if Zellij is the terminal's shell.
+          exec = if config.elements.zellij.enable then ''terminal .. " -e zellij-resume"'' else "terminal";
           workspace = "2";
         }
         {
@@ -57,6 +87,16 @@ in
         { exec = "\"discord\""; }
       ];
       description = "Applications started with Hyprland, after the session daemons.";
+    };
+
+    startupCommands = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      internal = true;
+      description = ''
+        Background commands other modules start with Hyprland. Kept apart from
+        autostartApps so that setting one doesn't drop the other's defaults.
+      '';
     };
   };
 
@@ -138,7 +178,8 @@ in
             # Please see https://wiki.hyprland.org/Configuring/Tearing/ before you turn this on
             allow_tearing = false;
 
-            layout = "dwindle";
+            # Niri-style: windows sit in columns on a tape that scrolls sideways.
+            layout = "scrolling";
           };
 
           decoration = {
@@ -170,6 +211,12 @@ in
           # See https://wiki.hyprland.org/Configuring/Dwindle-Layout/ for more
           dwindle = {
             preserve_split = true;
+          };
+
+          scrolling = {
+            # A lone window fills the screen; new ones open at half width.
+            fullscreen_on_one_column = true;
+            column_width = 0.5;
           };
 
           master = {
@@ -260,6 +307,7 @@ in
             hl.exec_cmd("waybar")
             hl.exec_cmd("hyprpaper")
             hl.exec_cmd("mako")
+            ${lib.concatMapStringsSep "\n    " (c: "hl.exec_cmd(${builtins.toJSON c})") cfg.startupCommands}
             ${lib.concatMapStringsSep "\n    " autostartApp cfg.autostartApps}
             hl.exec_cmd("wl-clip-persist --clipboard regular")
             hl.exec_cmd("clipse -listen")
@@ -278,8 +326,6 @@ in
         hl.bind(mainMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
         hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
         hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
-        hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
-        hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
         hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(terminal .. " -e 'clipse'", { float = true }))
         ${lib.optionalString config.elements.mission-center.enable ''hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))''}
 
@@ -293,6 +339,15 @@ in
         hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
         hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
         hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
+
+        -- scrolling layout
+        hl.bind(mainMod .. " + SHIFT + left", hl.dsp.layout("swapcol l")) -- move column left
+        hl.bind(mainMod .. " + SHIFT + right", hl.dsp.layout("swapcol r")) -- move column right
+        hl.bind(mainMod .. " + R", hl.dsp.layout("colresize +conf")) -- cycle column width
+        hl.bind(mainMod .. " + SHIFT + R", hl.dsp.layout("colresize -conf"))
+        hl.bind(mainMod .. " + C", hl.dsp.layout("center"))
+        hl.bind(mainMod .. " + bracketleft", hl.dsp.layout("consume_or_expel prev")) -- into/out of column on the left
+        hl.bind(mainMod .. " + bracketright", hl.dsp.layout("consume_or_expel next"))
 
         hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
         hl.bind(mainMod .. " + S", hl.dsp.group.toggle())
@@ -318,6 +373,8 @@ in
         hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"), { repeating = true })
         hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ toggle"), { repeating = true })
         hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 10%+"), { repeating = true })
+        hl.bind("XF86RFKill", hl.dsp.exec_cmd("${lib.getExe airplaneMode}"))
+        hl.bind("XF86WLAN", hl.dsp.exec_cmd("${lib.getExe airplaneMode}"))
         hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 10%-"), { repeating = true })
 
         -- Move/resize windows with mainMod + LMB/RMB and dragging

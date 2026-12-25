@@ -66,6 +66,6 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ batteryWarning ];
 
-    elements.hyprland.autostartApps = [ { exec = ''"battery-warning"''; } ];
+    elements.hyprland.startupCommands = [ "battery-warning" ];
   };
 }

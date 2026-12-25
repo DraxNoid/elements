@@ -146,6 +146,24 @@
 
   systemd.user.services.dbus.enable = true;
 
+  # Stop the kernel from acting on the airplane key itself: it soft-blocked
+  # every radio behind NetworkManager's back, and Wi-Fi didn't come back. The
+  # key goes to Hyprland instead (airplane-mode in the hyprland module). The
+  # kernel ignores the key for as long as /dev/rfkill is held open with the
+  # NOINPUT ioctl, which is what this service does.
+  systemd.services.rfkill-noinput = {
+    description = "Leave the airplane key to the desktop";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.python3}/bin/python3 -c 'import fcntl, os, signal; fd = os.open(\"/dev/rfkill\", os.O_RDWR); fcntl.ioctl(fd, 0x5201); signal.pause()'";
+      Restart = "always";
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateNetwork = true;
+      NoNewPrivileges = true;
+    };
+  };
+
   # Programs
   programs.hyprland.enable = true;
   programs.nix-ld.enable = true;

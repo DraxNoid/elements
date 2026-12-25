@@ -30,6 +30,22 @@
       # configFile = "${config.home.homeDirectory}/.config/zellij/config.kdl";
     };
 
-    home.packages = with pkgs; [ zellij ];
+    home.packages = with pkgs; [
+      zellij
+      # Resurrect the newest Zellij session if it's no longer running (as after
+      # a reboot), otherwise start a fresh one. Hyprland's autostarted terminal
+      # runs it.
+      (writeShellApplication {
+        name = "zellij-resume";
+        runtimeInputs = [ zellij ];
+        text = ''
+          newest=$(zellij list-sessions --no-formatting 2>/dev/null | tail -n 1 || true)
+          if [[ $newest == *EXITED* ]]; then
+            exec zellij attach "''${newest%% *}"
+          fi
+          exec zellij
+        '';
+      })
+    ];
   };
 }
