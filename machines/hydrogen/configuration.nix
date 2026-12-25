@@ -72,11 +72,16 @@
         ztz4gjzxkz.allowedTCPPorts = [ 22 ];
       };
 
-      # Remote access to the LAN and an exit node, as on OPNsense. The first
-      # time, run `sudo tailscale up` once on hydrogen to log in.
+      # Remote access to the LAN and an exit node, as on OPNsense. hydrogen is
+      # tagged tag:router (no key expiry; routes auto-approved by the tailnet
+      # policy). The first time, log in once on hydrogen with:
+      #   tailscale up --advertise-tags=tag:router --advertise-routes=10.97.80.0/24 --advertise-exit-node --accept-dns=false
       services.tailscale = {
         enable = true;
         useRoutingFeatures = "server";
+        # Used if an auth key (authKeyFile) is ever added; `tailscale set`
+        # can't change tags.
+        extraUpFlags = [ "--advertise-tags=tag:router" ];
         extraSetFlags = [
           "--advertise-routes=10.97.80.0/24"
           "--advertise-exit-node"
