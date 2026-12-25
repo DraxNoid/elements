@@ -35,6 +35,9 @@
       xdg-desktop-portal
       xdg-desktop-portal-gtk
 
+      # Proton VPN (official app). It keeps your login in the keyring below.
+      protonvpn-gui
+
       # `burner`: a throwaway Mullvad Browser in a firejail sandbox. Its home is a
       # tmpfs, so it can't see your files and nothing it stores survives closing it.
       (writeShellApplication {
@@ -80,6 +83,10 @@
 
     dbus.enable = true;
     gvfs.enable = true;
+
+    # Secret Service keyring for apps that store logins (Proton VPN, gvfs
+    # mount passwords). With autologin it asks for a keyring password once.
+    gnome.gnome-keyring.enable = true;
   };
 
   # Security
