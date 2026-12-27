@@ -2,6 +2,7 @@
 {
   imports = [
     ../../modules/nixos/services/adguardhome.nix
+    ../../modules/nixos/services/home-assistant.nix
     ../../modules/nixos/services/searxng.nix
     ../../modules/nixos/router.nix
     ./network.nix
