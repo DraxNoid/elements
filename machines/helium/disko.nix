@@ -76,6 +76,15 @@
           mountpoint = "/nix";
           options.mountpoint = "legacy";
         };
+        # State of the NixOS services (databases, app settings), snapshotted.
+        var-lib = {
+          type = "zfs_fs";
+          mountpoint = "/var/lib";
+          options = {
+            mountpoint = "legacy";
+            "com.sun:auto-snapshot" = "true";
+          };
+        };
         # Service state that needs SSD speed: one child dataset per service
         # (ssd/srv/minecraft, ssd/srv/jellyfin, ...), added with the services.
         # Not legacy, so children mount at /srv/<name> on their own.
