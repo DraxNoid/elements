@@ -4,7 +4,14 @@
 # The QTS boot flash (the 4 GB USB DOM) is left alone, so QTS can still boot.
 { pkgs, ... }:
 {
-  imports = [ ./hdd.nix ];
+  imports = [
+    ./hdd.nix
+    ./network.nix
+    ./torrents.nix
+    ./media.nix
+    ./apps.nix
+    ./games.nix
+  ];
 
   clan.core.deployment.requireExplicitUpdate = true;
 
@@ -23,24 +30,6 @@
       "console=tty0"
       "console=ttyS0,115200n8"
     ];
-  };
-
-  # Fixed address, as under QTS (outside the router's DHCP range). The card
-  # is named by MAC so slot order can't change it.
-  systemd.network.links."10-lan" = {
-    matchConfig.PermanentMACAddress = "24:5e:be:51:fb:ea";
-    linkConfig.Name = "lan";
-  };
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-  };
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "lan";
-    address = [ "10.97.80.3/24" ];
-    gateway = [ "10.97.80.1" ];
-    dns = [ "10.97.80.1" ];
-    domains = [ "internal" ];
   };
 
   # Disk health: warn on failing drives, test them regularly.
