@@ -19,6 +19,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    # gethalid.com, built and served by helium (machines/helium/halid-site.nix).
+    # Deploy a new version: nix flake update halid-site halid
+    halid-site = {
+      url = "github:halid-app/halid-site";
+      flake = false;
+    };
+    halid = {
+      url = "github:halid-app/halid";
+      flake = false;
+    };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake/beta";
       inputs = {

@@ -11,6 +11,7 @@
     ./media.nix
     ./apps.nix
     ./games.nix
+    ./halid-site.nix
   ];
 
   clan.core.deployment.requireExplicitUpdate = true;

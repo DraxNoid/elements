@@ -150,6 +150,38 @@
         "type": "github"
       }
     },
+    "halid": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797503088,
+        "narHash": "sha256-DYf7JwDDau9Mg7DkCRcXVc/Rk2H3Y3c5gxkGILSabTE=",
+        "owner": "halid-app",
+        "repo": "halid",
+        "rev": "3ea8835dadfdd337d0356bbe4b72d4f9e1ac9b92",
+        "type": "github"
+      },
+      "original": {
+        "owner": "halid-app",
+        "repo": "halid",
+        "type": "github"
+      }
+    },
+    "halid-site": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798474350,
+        "narHash": "sha256-MKvhdDQDZ4CAr/nOrSfAVrBS9ZMgQNCdTobNa1Y2KsA=",
+        "owner": "halid-app",
+        "repo": "halid-site",
+        "rev": "57c9020682bdd0379180147848cd55be0b17df15",
+        "type": "github"
+      },
+      "original": {
+        "owner": "halid-app",
+        "repo": "halid-site",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -382,6 +414,8 @@
       "inputs": {
         "catppuccin": "catppuccin",
         "clan-core": "clan-core",
+        "halid": "halid",
+        "halid-site": "halid-site",
         "home-manager": "home-manager",
         "jovian": "jovian",
         "minegrub-theme": "minegrub-theme",
