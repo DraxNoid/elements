@@ -11,7 +11,7 @@
 # (ws://localhost:5580/ws) and the OpenThread Border Router integration
 # (http://127.0.0.1:8081), then in the companion app on the phone sync the
 # Thread credentials before pairing a lamp.
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   cfg = config.elements.homeAssistant;
   lan = config.elements.router.lan.interface;
@@ -60,7 +60,31 @@ in
       ];
 
       # Speaks Matter to the lamps for Home Assistant; only reachable locally.
-      services.matter-server.enable = true;
+      services.matter-server = {
+        enable = true;
+        # One certificate in the CSA's list doesn't parse with this
+        # cryptography version ("ParseError ... signature_alg"), and 8.1.2
+        # aborts its whole startup over it, so port 5580 never opens. Skip
+        # the bad one instead.
+        package = pkgs.python-matter-server.overridePythonAttrs (old: {
+          postPatch =
+            let
+              load = "cert = x509.load_pem_x509_certificate(pem_certificate.encode())";
+              guarded = lib.concatStringsSep "\n" [
+                "        try:"
+                "            ${load}"
+                "        except ValueError as err:"
+                "            LOGGER.warning(\"Skipping unparsable PAA certificate %s: %s\", subject, err)"
+                "            return False"
+              ];
+            in
+            (old.postPatch or "")
+            + ''
+              substituteInPlace matter_server/server/helpers/paa_certificates.py \
+                --replace-fail ${lib.escapeShellArg "        ${load}"} ${lib.escapeShellArg guarded}
+            '';
+        });
+      };
 
       # The LAN is trusted on the router; from away, over ZeroTier.
       networking.firewall.interfaces.ztz4gjzxkz.allowedTCPPorts = [ 8123 ];
