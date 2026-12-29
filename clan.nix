@@ -24,6 +24,13 @@
         "htpc"
       ];
     };
+    # Main home server, the QNAP TS-877XU-RP (see machines/helium).
+    helium = {
+      tags = [
+        "nixos"
+        "server"
+      ];
+    };
     installer = {
       tags = [ ];
     };
