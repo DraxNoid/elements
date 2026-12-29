@@ -16,12 +16,24 @@
 #     hdd raidz2 <four old drives>
 #   zpool attach hdd raidz2-0 <spare>    # raidz expansion, OpenZFS 2.3+
 #
-# Datasets (snapshots only where the data can't be downloaded again):
-#   hdd/media      mountpoint=/data/media      recordsize=1M
-#   hdd/torrents   mountpoint=/data/torrents   recordsize=1M
-#   hdd/photos     mountpoint=/data/photos     com.sun:auto-snapshot=true
-#   hdd/documents  mountpoint=/data/documents  com.sun:auto-snapshot=true
-#   hdd/backup     mountpoint=/data/backup     com.sun:auto-snapshot=true
+# Layout (snapshots only where the data can't be downloaded again):
+#   /data                  hdd/data            recordsize=1M, no snapshots
+#     media/{shows,anime,movies,music}         Jellyfin, Sonarr, Radarr, ...
+#     torrents/{complete,incomplete}           qBittorrent
+#   /data/photos           hdd/data/photos     recordsize=128K, snapshots
+#   /data/documents        hdd/data/documents  recordsize=128K, snapshots
+#   /data/backup           hdd/data/backup     recordsize=128K, snapshots
+#
+# media/ and torrents/ are plain folders in ONE dataset on purpose: hardlinks
+# can't cross datasets, and the *arr apps hardlink finished torrents into the
+# library, so a file is stored once and keeps seeding.
+#
+#   zfs create -o mountpoint=/data -o recordsize=1M hdd/data
+#   zfs create -o recordsize=128K -o com.sun:auto-snapshot=true hdd/data/photos
+#   (same for documents and backup)
+#
+# The torrents move from QTS's /downloads to /data/torrents/complete: their
+# save paths are rewritten during the copy, so all 158 keep seeding.
 { lib, ... }:
 let
   # Flip to true once the pool exists, so boot imports it.
