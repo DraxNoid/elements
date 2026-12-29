@@ -22,6 +22,10 @@
 
       # Name the cards by MAC, so changing the virtual card model (e1000 to
       # VirtIO) or slot in Virtualization Station can't swap WAN and LAN.
+      # Sonoff Dongle-PMG24 with OpenThread RCP 2.7.2 (Nerivec build), plugged
+      # into the QNAP and passed through to this VM.
+      elements.homeAssistant.threadRadio = "/dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_b80a41058f75f0119e85a32f1045c30f-if00-port0";
+
       systemd.network.links = {
         "10-wan" = {
           matchConfig.PermanentMACAddress = "52:54:00:bf:73:4a";
