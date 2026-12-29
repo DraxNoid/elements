@@ -31,6 +31,14 @@
         "server"
       ];
     };
+    # The QNAP TVS-473 in the router closet: runs hydrogen as a VM, keeps
+    # helium's backups (see machines/lithium).
+    lithium = {
+      tags = [
+        "nixos"
+        "server"
+      ];
+    };
     installer = {
       tags = [ ];
     };
