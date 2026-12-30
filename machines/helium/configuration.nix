@@ -15,6 +15,7 @@
     ./halid-site.nix
     ./backups.nix
     ./samba.nix
+    ./lan-hosts.nix
   ];
 
   clan.core.deployment.requireExplicitUpdate = true;

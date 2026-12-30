@@ -47,6 +47,14 @@ in
         ];
         config = {
           default_config = { };
+          # ha.draxcloud.xyz is proxied by nginx on helium (machines/helium/lan-hosts.nix).
+          http = {
+            use_x_forwarded_for = true;
+            trusted_proxies = [
+              "10.97.80.3"
+              "10.97.80.4"
+            ];
+          };
           # Let automations, scenes and scripts be edited in the UI.
           "automation ui" = "!include automations.yaml";
           "scene ui" = "!include scenes.yaml";
