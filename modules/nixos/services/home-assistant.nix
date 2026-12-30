@@ -62,6 +62,12 @@ in
       # Speaks Matter to the lamps for Home Assistant; only reachable locally.
       services.matter-server = {
         enable = true;
+        # It has no authentication and the LAN is trusted on the router, so
+        # only Home Assistant (on this machine) may talk to it.
+        extraArgs.listen-address = [
+          "127.0.0.1"
+          "::1"
+        ];
         # One certificate in the CSA's list doesn't parse with this
         # cryptography version ("ParseError ... signature_alg"), and 8.1.2
         # aborts its whole startup over it, so port 5580 never opens. Skip
