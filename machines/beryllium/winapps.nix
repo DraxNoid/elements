@@ -103,26 +103,63 @@ in
     extra-trusted-public-keys = [ "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g=" ];
   };
 
-  home-manager.users.${user}.xdg.configFile = {
-    "winapps/compose.yaml".source = compose;
-    "winapps/winapps.conf".text = ''
-      RDP_USER="${rdpUser}"
-      RDP_PASS="${rdpPass}"
-      RDP_DOMAIN=""
-      RDP_IP="127.0.0.1"
-      RDP_PORT="3389"
-      WAFLAVOR="docker"
-      RDP_SCALE="100"
-      RDP_DESKTOP_SCALE="inherit"
-      REMOVABLE_MEDIA="/run/media"
-      RDP_FLAGS="/cert:tofu /sound /microphone +home-drive"
-      DEBUG="true"
-      # Pause Windows after 5 idle minutes; it resumes on the next launch.
-      AUTOPAUSE="on"
-      AUTOPAUSE_TIME="300"
-      FREERDP_COMMAND=""
-      BOOT_TIMEOUT="120"
-      HIDEF="on"
-    '';
+  # Launchers for the Windows apps. `winapps-setup` doesn't find them: both
+  # install for the Windows user only. Paths from `dir /s /b` in Windows.
+  home-manager.users.${user} = {
+    home.packages = [
+      (pkgs.writeShellScriptBin "minidsp-console" ''
+        exec ${winapps.winapps}/bin/winapps manual 'C:\Users\${rdpUser}\AppData\Local\Programs\minidsp-device-console\MiniDSP Device Console.exe' "$@"
+      '')
+      # rekordbox installs every version into its own folder: update the
+      # path after a rekordbox update.
+      (pkgs.writeShellScriptBin "rekordbox" ''
+        exec ${winapps.winapps}/bin/winapps manual 'C:\Program Files\rekordbox\rekordbox 7.3.0\rekordbox.exe' "$@"
+      '')
+    ];
+    xdg.desktopEntries = {
+      minidsp-console = {
+        name = "miniDSP Device Console";
+        comment = "miniDSP setup and EQ (Windows, via WinApps)";
+        exec = "minidsp-console";
+        icon = "audio-card";
+        categories = [
+          "AudioVideo"
+          "Audio"
+        ];
+      };
+      rekordbox = {
+        name = "rekordbox";
+        comment = "DJ library and PRO DJ LINK (Windows, via WinApps)";
+        exec = "rekordbox";
+        icon = "multimedia-audio-player";
+        categories = [
+          "AudioVideo"
+          "Audio"
+        ];
+      };
+    };
+
+    xdg.configFile = {
+      "winapps/compose.yaml".source = compose;
+      "winapps/winapps.conf".text = ''
+        RDP_USER="${rdpUser}"
+        RDP_PASS="${rdpPass}"
+        RDP_DOMAIN=""
+        RDP_IP="127.0.0.1"
+        RDP_PORT="3389"
+        WAFLAVOR="docker"
+        RDP_SCALE="100"
+        RDP_DESKTOP_SCALE="inherit"
+        REMOVABLE_MEDIA="/run/media"
+        RDP_FLAGS="/cert:tofu /sound /microphone +home-drive"
+        DEBUG="true"
+        # Pause Windows after 5 idle minutes; it resumes on the next launch.
+        AUTOPAUSE="on"
+        AUTOPAUSE_TIME="300"
+        FREERDP_COMMAND=""
+        BOOT_TIMEOUT="120"
+        HIDEF="on"
+      '';
+    };
   };
 }
