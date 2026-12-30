@@ -43,6 +43,7 @@
     smartmontools
     mdadm # to read the old QTS RAID during the move
     lvm2
+    cifs-utils # to fetch the torrents back from the Windows PC during the move
   ];
 
   system.stateVersion = "26.11";

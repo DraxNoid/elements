@@ -1,0 +1,124 @@
+# Moving the QNAPs from QTS to NixOS
+
+helium = 10.97.80.3 (TS-877XU-RP, main server), lithium = 10.97.80.2
+(TVS-473, router closet, runs hydrogen). Configs: `machines/helium`,
+`machines/lithium`. Tick boxes as you go.
+
+The QTS boot flash (USB DOM) is never touched: QTS can boot again until its
+data drives are wiped.
+
+## 0. Preparation (both still on QTS)
+
+- [ ] **Torrents to the Windows PC** (814 GB, qBittorrent may keep seeding),
+      in PowerShell on the PC, drive with ≥ 1 TB free:
+      `robocopy "\\10.97.80.3\JDrive\downloads" "D:\torrents" /E /COPY:DAT /DCOPY:T /R:2 /W:5 /MT:8 /NP /LOG:D:\torrents-copy.log /TEE`
+      Check the summary: Failed = 0.
+- [ ] **Secrets** at hand for `clan vars generate helium` (asked once, stored
+      encrypted in `vars/`):
+  - Cloudflare API token with DNS edit on draxcloud.xyz (Traefik used one)
+  - Proton VPN WireGuard config with NAT-PMP on (account.protonvpn.com,
+    Amsterdam)
+  - Soulseek username and password, and a password for slskd's web UI
+  - CurseForge API key (the Minecraft stacks' `CF_API_KEY`)
+  - Cloudflare Tunnel token for gethalid.com (halid-site stack, `TUNNEL_TOKEN`)
+  - a password for Joplin's WebDAV
+- [ ] **USB test on helium**: boot the clan installer from USB (screen or
+      serial console), check that the network ports, all disks and the fans
+      work. Nothing is written; reboot returns to QTS.
+- [ ] **UniFi backup**: UniFi web UI → Settings → System → Backup → download.
+- [ ] **Immich database dump**:
+      `docker exec immich_postgres pg_dump -U postgres -Fc immich > /share/Container/immich/immich.dump`
+- [ ] **SSD contents to the HDD RAID** (the install wipes the SSD), into
+      `/share/CACHEDEV1_DATA/ssd-move/`: `minecraft-servers`, the newer
+      `jellyfin08122025`, `core_keeper`. (`openwebui` goes.)
+
+## 1. Install NixOS on helium
+
+- [ ] Stop all containers in Container Station (databases consistent, files
+      no longer change).
+- [ ] **Torrents, top-up**: the robocopy command from step 0 once more, with
+      `/MIR` instead of `/E`. Copies only what changed; Failed = 0. After
+      this the QTS share is gone.
+- [ ] `clan vars generate helium` (the secrets above).
+- [ ] Boot the installer on helium, then
+      `clan machines init-hardware-config helium --backend nixos-facter --target-host root@<installer-ip>`
+      and `clan machines install helium --target-host root@<installer-ip>`.
+      Only the 870 EVO is formatted (disko.nix).
+- [ ] Mount the old QTS RAID read-only:
+      ```
+      mdadm --assemble --readonly /dev/md1 /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17AEW5-part3 \
+        /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17AF21-part3 \
+        /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17A36R-part3 \
+        /dev/disk/by-id/ata-WDC_WD4003FFBX-68MU3N0_VBGJNL5F-part3
+      vgchange -ay vg1
+      mkdir -p /mnt/qts && mount -o ro /dev/vg1/lv1 /mnt/qts
+      ```
+- [ ] **Game servers** to the SSD: `ssd-move/minecraft-servers/<name>` and
+      `Container/MinecraftServers/<name>` → `/srv/minecraft/<name>` (names as
+      in games.nix), `modpacks` → `/srv/minecraft/modpacks`, `core_keeper` →
+      `/srv/core-keeper`.
+- [ ] **App state** (stop the service first, copy, fix ownership, start):
+  - `Container/sonarr`, `radarr`, `lidarr` → `/srv/<app>`
+  - `ssd-move/jellyfin08122025/{config,cache}` → `/srv/jellyfin`
+  - `Container/jellyseerr` → `/srv/jellyseerr`
+  - `Container/bazarr`, `prowlarr`, `qui`, `cleanuparr` → `/var/lib/<app>`
+  - `Container/vaultwarden` → `/var/lib/vaultwarden`
+  - `Container/slskd` → `/var/lib/slskd`
+  - `Container/qbittorrent/appdata` → `/srv/qbittorrent`; rewrite the save
+    path `/downloads` → `/data/torrents` in the `.fastresume` files. Keep
+    qBittorrent **stopped** until step 2.
+  - UniFi: restore the backup from step 0 in the new web UI.
+  - Immich: restore `immich.dump`, then
+    `immich-admin change-media-location` (old `/data` → `/data/photos/immich`),
+    external library path `/data/photos`, exclusion `**/immich/**`.
+- [ ] **Paths in the apps**: root folders → `/data/media/{shows,anime,movies,music}`;
+      download client qBittorrent → `10.200.0.2:8090`; Seerr, Prowlarr,
+      Bazarr → Sonarr/Radarr on `127.0.0.1`; qBittorrent → "Bypass
+      authentication for clients on localhost" on (port forwarding).
+- [ ] **gethalid.com**: point the tunnel's public hostname at
+      `http://localhost:8080` (was `http://site:8080`).
+- [ ] Check: draxcloud.xyz sites, Jellyfin, Immich, Vaultwarden, UniFi APs,
+      gethalid.com, a Minecraft server via `<name>.draxcloud.xyz`.
+
+## 2. Old drives → ZFS raidz2
+
+- [ ] **Own data to lithium** (≈ 1.2 TB; lithium has 1.6 TB free), from
+      `/mnt/qts`: `Download/{Photos,Documents,backup,Minecraft}`, `Container/immich`,
+      the unique Nextcloud files (`Container/nextcloud2/data/data/draxnoid/files`:
+      Photos/2023, Photos/2022, Videos/E1 Racing, InstantUpload/Screenshots,
+      JoplinSync + JoplinSync Backup). Verify with `rsync --checksum --dry-run`.
+- [ ] Unmount and stop the old RAID: `umount /mnt/qts; vgchange -an vg1; mdadm --stop /dev/md1`.
+- [ ] Create the pool and datasets (commands in `machines/helium/hdd.nix`),
+      set `poolExists = true` there, update helium.
+- [ ] **Own data back** from lithium: photos → `/data/photos`, documents →
+      `/data/documents` (Joplin → `/data/documents/joplin`), backup →
+      `/data/backup`.
+- [ ] **Torrents back** from the PC: share `D:\torrents` on the PC, then on
+      helium `mount -t cifs //<pc>/torrents /mnt/pc -o ro,username=<user>`
+      and `rsync -a --info=progress2 /mnt/pc/ /data/torrents/`.
+- [ ] Start qBittorrent: it rechecks all 158 torrents and seeds again.
+- [ ] Switch Joplin's sync to WebDAV: `http://helium.internal:8384/`, user `joplin`.
+
+## 3. Lithium
+
+The router is down from shutting hydrogen down until its VM runs on NixOS
+(about 30–60 minutes). No DHCP meanwhile: give the installer a fixed address.
+
+- [ ] Copy `/share/VM/hydrogen/hydrogen_00.img` to helium (`/data/backup/`)
+      right after shutting hydrogen down in Virtualization Station.
+- [ ] `clan vars generate lithium`.
+- [ ] Boot the installer on lithium (HDMI), give it an address:
+      `ip addr add 10.97.80.50/24 dev <port>`; install as for helium
+      (`--target-host root@10.97.80.50`). Formats both 2 TB drives.
+- [ ] Copy the image to `/var/lib/libvirt/images/hydrogen.qcow2`, then
+      `systemctl restart hydrogen-vm`.
+- [ ] Check: internet, DNS, ad blocking, ZeroTier, Home Assistant and Thread.
+- [ ] Update helium once more (it learns lithium's backup key), then check
+      `systemctl start syncoid-helium-srv` on lithium.
+
+## 4. Finishing
+
+- [ ] helium and lithium in the ZeroTier allowlist (`machines/hydrogen/zerotier-lan.nix`)
+      and the ad-blocking list (`machines/hydrogen/network.nix`).
+- [ ] helium as build host (`clan.core.networking.buildHost`).
+- [ ] Delete the robocopy copy on the PC once qBittorrent seeds everything.
