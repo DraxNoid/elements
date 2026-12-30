@@ -122,7 +122,7 @@ data drives are wiped.
       download client (removed): add qBittorrent (10.200.0.2:8090) there in
       phase 2. qBittorrent is masked (runtime) until its files are back;
       ZFS snapshots @before-paths on ssd/srv and ssd/var-lib.
-- [ ] UniFi: user restores the backup in the web UI (https://10.97.80.9:8443).
+- [x] UniFi: backup restored by the user (30 Dec); the U7-Pro-XG (10.97.80.104) reports in.
 - [ ] Check: draxcloud.xyz sites, Jellyfin, Immich, Vaultwarden, UniFi APs,
       gethalid.com, a Minecraft server via `<name>.draxcloud.xyz`.
 
