@@ -5,6 +5,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ./boot-stick.nix
     ./hdd.nix
     ./network.nix
     ./torrents.nix
@@ -25,7 +26,6 @@
     # The default (LTS) kernel, which ZFS always supports.
     kernelPackages = pkgs.linuxPackages;
     supportedFilesystems = [ "zfs" ];
-    loader.grub.configurationLimit = 10;
     # QTS logs to the serial port too; keep a console there for the BIOS
     # and for rescue without a screen.
     kernelParams = [
