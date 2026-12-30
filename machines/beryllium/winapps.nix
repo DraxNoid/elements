@@ -1,0 +1,98 @@
+{ self, pkgs, ... }:
+# WinApps: Windows 11 runs hidden in a Docker container (dockur/windows) and
+# its apps open as plain windows over RDP RemoteApp. For miniDSP Device
+# Console, which has no Linux build.
+#
+# First run (once):
+#   docker compose --file ~/.config/winapps/compose.yaml up -d
+#   follow the install at http://127.0.0.1:8006 (takes a while), install
+#   Device Console in Windows, then run `winapps-setup --user` to get a
+#   launcher entry for it.
+let
+  winapps = self.inputs.winapps.packages.${pkgs.stdenv.hostPlatform.system};
+  user = "deuterium";
+  home = "/home/${user}";
+  # RDP only listens on 127.0.0.1, so this is not a real secret.
+  rdpUser = "winapps";
+  rdpPass = "winapps";
+
+  compose = (pkgs.formats.yaml { }).generate "compose.yaml" {
+    name = "winapps";
+    volumes.data = { };
+    services.windows = {
+      image = "ghcr.io/dockur/windows:latest";
+      container_name = "WinApps";
+      environment = {
+        VERSION = "11";
+        RAM_SIZE = "4G";
+        CPU_CORES = "4";
+        DISK_SIZE = "64G";
+        USERNAME = rdpUser;
+        PASSWORD = rdpPass;
+        HOME = home;
+        # Hand any miniDSP (USB vendor 2752) to Windows; a zero product id
+        # matches every product. QEMU attaches it when it is plugged in later.
+        ARGUMENTS = "-device usb-host,vendorid=0x2752";
+      };
+      ports = [
+        "127.0.0.1:8006:8006" # VNC web console, for the install
+        "127.0.0.1:3389:3389/tcp"
+        "127.0.0.1:3389:3389/udp"
+      ];
+      cap_add = [
+        "NET_ADMIN"
+        "NET_RAW"
+      ];
+      stop_grace_period = "120s";
+      restart = "on-failure";
+      volumes = [
+        "data:/storage" # C:
+        "${home}:/shared" # \\host.lan\Data
+        # Applies WinApps' registry tweaks (RemoteApp etc.) after the install.
+        "${self.inputs.winapps}/oem:/oem:ro"
+        # Bind /dev/bus/usb instead of listing it under devices, so a device
+        # plugged in after start shows up too (189 = USB device major).
+        "/dev/bus/usb:/dev/bus/usb"
+      ];
+      device_cgroup_rules = [ "c 189:* rmw" ];
+      devices = [
+        "/dev/kvm"
+        "/dev/net/tun"
+      ];
+    };
+  };
+in
+{
+  environment.systemPackages = [
+    winapps.winapps
+    winapps.winapps-launcher
+  ];
+
+  nix.settings = {
+    extra-substituters = [ "https://winapps.cachix.org/" ];
+    extra-trusted-public-keys = [ "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g=" ];
+  };
+
+  home-manager.users.${user}.xdg.configFile = {
+    "winapps/compose.yaml".source = compose;
+    "winapps/winapps.conf".text = ''
+      RDP_USER="${rdpUser}"
+      RDP_PASS="${rdpPass}"
+      RDP_DOMAIN=""
+      RDP_IP="127.0.0.1"
+      RDP_PORT="3389"
+      WAFLAVOR="docker"
+      RDP_SCALE="100"
+      RDP_DESKTOP_SCALE="inherit"
+      REMOVABLE_MEDIA="/run/media"
+      RDP_FLAGS="/cert:tofu /sound /microphone +home-drive"
+      DEBUG="true"
+      # Pause Windows after 5 idle minutes; it resumes on the next launch.
+      AUTOPAUSE="on"
+      AUTOPAUSE_TIME="300"
+      FREERDP_COMMAND=""
+      BOOT_TIMEOUT="120"
+      HIDEF="on"
+    '';
+  };
+}

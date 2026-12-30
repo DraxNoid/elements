@@ -29,6 +29,11 @@
       url = "github:halid-app/halid";
       flake = false;
     };
+    # Windows apps as Linux windows (machines/beryllium/winapps.nix).
+    winapps = {
+      url = "github:winapps-org/winapps";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake/beta";
       inputs = {

@@ -4,6 +4,7 @@
     self.inputs.minegrub-theme.nixosModules.default
     ./hardware-configuration.nix
     ./nas.nix
+    ./winapps.nix
   ];
 
   clan.core.deployment.requireExplicitUpdate = true;
