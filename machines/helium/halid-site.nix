@@ -32,6 +32,15 @@ let
       runHook postInstall
     '';
   };
+
+  # nginx drops every parent add_header in a location that sets its own, so
+  # each location repeats these (the Caddyfile's headers).
+  securityHeaders = ''
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'" always;
+  '';
 in
 {
   services.nginx.virtualHosts."gethalid.com" = {
@@ -48,22 +57,15 @@ in
         return 301 https://gethalid.com$request_uri;
       }
       error_page 404 /404.html;
-      add_header X-Content-Type-Options nosniff always;
-      add_header Referrer-Policy strict-origin-when-cross-origin always;
-      add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
-      add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'" always;
     '';
     locations = {
       "/".extraConfig = ''
         add_header Cache-Control "public, max-age=300";
-        add_header X-Content-Type-Options nosniff always;
-        add_header Referrer-Policy strict-origin-when-cross-origin always;
-        add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
-        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'" always;
+        ${securityHeaders}
       '';
       "~ ^/(_astro|fonts)/".extraConfig = ''
         add_header Cache-Control "public, max-age=31536000, immutable";
-        add_header X-Content-Type-Options nosniff always;
+        ${securityHeaders}
       '';
     };
   };
