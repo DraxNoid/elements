@@ -14,6 +14,7 @@
     ./games.nix
     ./halid-site.nix
     ./backups.nix
+    ./samba.nix
   ];
 
   clan.core.deployment.requireExplicitUpdate = true;
