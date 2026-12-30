@@ -69,7 +69,12 @@ in
       # The tunnel: created here so its UDP socket uses helium's network,
       # then moved into the namespace, where it is the default route.
       ip link add wg0 type wireguard
-      wg setconf wg0 <(wg-quick strip "$conf")
+      # `wg setconf` takes only the WireGuard keys; drop the wg-quick ones.
+      # (Not `wg-quick strip`: it insists on a file named <iface>.conf.)
+      (umask 077; grep -viE '^ *(Address|DNS|MTU|Table|PreUp|PostUp|PreDown|PostDown|SaveConfig) *=' "$conf" > /run/proton-vpn.wg)
+      wg setconf wg0 /run/proton-vpn.wg
+      rm -f /run/proton-vpn.wg
+      wg show wg0 peers | grep -q . || { echo "wg0 has no peer" >&2; exit 1; }
       ip link set wg0 netns ${ns}
       for a in $(grep -i '^ *Address' "$conf" | cut -d= -f2 | tr ',' ' '); do
         ip -n ${ns} addr add "$a" dev wg0
