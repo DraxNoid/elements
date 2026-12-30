@@ -1,11 +1,11 @@
 # gethalid.com: the Astro site from github:halid-app/halid-site, built by Nix
 # (with the guides from github:halid-app/halid) and served by nginx on
-# 127.0.0.1:8080, reached only through the Cloudflare Tunnel: nothing on the
+# 127.0.0.1:8088, reached only through the Cloudflare Tunnel: nothing on the
 # network can reach it directly. Replaces the halid-site Portainer stack
 # (Caddy + cloudflared); the headers are the ones from its Caddyfile.
 #
 # A new version: `nix flake update halid-site halid`, then update helium.
-# The tunnel's public hostname must point at http://localhost:8080 (it was
+# The tunnel's public hostname must point at http://127.0.0.1:8088 (it was
 # http://site:8080, the container's name).
 {
   config,
@@ -48,7 +48,7 @@ in
     listen = [
       {
         addr = "127.0.0.1";
-        port = 8080;
+        port = 8088; # not 8080: UniFi's inform port
       }
     ];
     root = site;

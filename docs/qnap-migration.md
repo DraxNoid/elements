@@ -112,8 +112,8 @@ data drives are wiped.
       download client qBittorrent → `10.200.0.2:8090`; Seerr, Prowlarr,
       Bazarr → Sonarr/Radarr on `127.0.0.1`; qBittorrent → "Bypass
       authentication for clients on localhost" on (port forwarding).
-- [ ] **gethalid.com**: point the tunnel's public hostname at
-      `http://localhost:8080` (was `http://site:8080`).
+- [x] **gethalid.com**: point the tunnel's public hostname at
+      `http://127.0.0.1:8088` (was `http://site:8080`; 8080 is UniFi's inform port). Done 30 Dec.
 - [ ] Check: draxcloud.xyz sites, Jellyfin, Immich, Vaultwarden, UniFi APs,
       gethalid.com, a Minecraft server via `<name>.draxcloud.xyz`.
 
