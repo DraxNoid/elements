@@ -171,6 +171,16 @@ in
       shares.directories = [ "/data/media/music" ];
     };
   };
+  systemd.tmpfiles.settings."10-slskd" =
+    lib.genAttrs
+      [ "/data/torrents/slskd" "/data/torrents/slskd/complete" "/data/torrents/slskd/incomplete" ]
+      (_: {
+        d = {
+          mode = "2775";
+          user = "slskd";
+          group = "media";
+        };
+      });
   systemd.services.slskd = lib.recursiveUpdate inNamespace {
     serviceConfig.UMask = lib.mkForce "0002";
   };

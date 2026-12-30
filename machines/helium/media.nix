@@ -50,7 +50,6 @@ in
     };
     seerr = {
       enable = true;
-      configDir = "/srv/jellyseerr";
       openFirewall = true;
     };
     sonarr = {

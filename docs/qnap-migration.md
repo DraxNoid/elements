@@ -85,7 +85,7 @@ data drives are wiped.
 - [ ] **App state** (stop the service first, copy, fix ownership, start):
   - `Container/sonarr`, `radarr`, `lidarr` → `/srv/<app>`
   - `ssd-move/jellyfin08122025/{config,cache}` → `/srv/jellyfin`
-  - `Container/jellyseerr` → `/srv/jellyseerr`
+  - `Container/jellyseerr` → `/var/lib/private/seerr` (Seerr runs with DynamicUser; its state can only live under /var/lib)
   - `Container/bazarr`, `prowlarr`, `qui`, `cleanuparr` → `/var/lib/<app>`
   - `Container/vaultwarden` → `/var/lib/vaultwarden`
   - `Container/slskd` → `/var/lib/slskd`
