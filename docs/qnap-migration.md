@@ -80,7 +80,7 @@ data drives are wiped.
       via 1.1.1.1. Deploy with `--target-host root@10.97.80.3` until ZeroTier
       is set up. qBittorrent port forwarding needs the restored qBittorrent
       profile (localhost auth bypass).
-- [ ] Add Samba shares (user uses them from Windows) and notifications.
+- [x] Samba share `\\10.97.80.3\data` for protium (samba.nix). Notifications: skipped for now.
 - [ ] Mount the old QTS RAID read-only:
       ```
       mdadm --assemble --readonly /dev/md1 /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17AEW5-part3 \
