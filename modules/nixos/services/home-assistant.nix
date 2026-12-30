@@ -98,8 +98,10 @@ in
         (pkgs.callPackage ../../../pkgs/chip-ota-provider-app.nix { })
       ];
 
-      # The LAN is trusted on the router; from away, over ZeroTier.
+      # The LAN is trusted on the router; from away, over ZeroTier or
+      # Tailscale (the phone: http://hydrogen.taile6540d.ts.net:8123).
       networking.firewall.interfaces.ztz4gjzxkz.allowedTCPPorts = [ 8123 ];
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 8123 ];
     }
 
     (lib.mkIf (cfg.threadRadio != null) {
