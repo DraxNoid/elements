@@ -49,6 +49,9 @@
       domain = "draxcloud.xyz";
       extraDomainNames = [ "*.draxcloud.xyz" ];
       dnsProvider = "cloudflare";
+      # hydrogen answers draxcloud.xyz itself (LAN address), so lego would
+      # find no SOA there and look for a zone "xyz.". Ask a public resolver.
+      dnsResolver = "1.1.1.1:53";
       environmentFile = config.clan.core.vars.generators.cloudflare-dns.files.env.path;
       group = "nginx";
     };
