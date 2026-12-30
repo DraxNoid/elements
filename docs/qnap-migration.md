@@ -118,7 +118,7 @@ data drives are wiped.
       worlds and copies (73 GB) kept in /srv/minecraft/old. qui got its old
       session secret (clan var qui/secret) so its stored qBittorrent login
       still decrypts. Jellyfin: encoding.xml transcode path and the
-          library .mblink files rewritten. Cleanuparr had only Transmission as a
+      library .mblink files rewritten. Cleanuparr had only Transmission as a
       download client (removed): add qBittorrent (10.200.0.2:8090) there in
       phase 2. qBittorrent is masked (runtime) until its files are back;
       ZFS snapshots @before-paths on ssd/srv and ssd/var-lib.
