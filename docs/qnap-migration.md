@@ -58,6 +58,14 @@ data drives are wiped.
       the 870 EVO is formatted (disko.nix). helium boots BIOS-style, not UEFI.
 - [ ] Back in QTS after a test or failure: containers with `unless-stopped`
       stay off after a manual stop; start them with `docker start`.
+- [x] Installed 30 Dec (SSD formatted, GRUB on the SSD), but **the BIOS does not boot
+      it**: with the DOM in it boots QTS, which now shows the Smart Installation
+      wizard (never click Start: it initializes the disks), even with the SSD out.
+      With the DOM out nothing appears on the network, and a USB stick with the
+      installer did not boot either. **Bay 1 is bottom-left** (bottom row 1-4,
+      top row 5-8); the SSD sat in bay 5 (top-left). Next try: DOM out, SSD
+      swapped into bay 1, installer stick in a rear port, power on. If that
+      fails: a cheap graphics card + monitor to see the BIOS.
 - [ ] If it comes back as QTS: the BIOS still boots the QTS flash (DOM)
       first. Take the DOM (small USB module on the mainboard) out; the BIOS
       then boots the SSD. Putting it back brings QTS back.
