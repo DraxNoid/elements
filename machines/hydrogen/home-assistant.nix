@@ -3,7 +3,8 @@
 # The Eket lamp hangs off a GRILLPLATS plug, which Home Assistant sees as a
 # switch rather than a light, so "turn off the lights" misses it. The group
 # below holds all three, so the app shows one toggle for the whole room, and
-# the BILRESA switch drives that group.
+# the BILRESA switch drives that group: press 1 for on, 2 for off, hold 1 to
+# brighten and 2 to dim the two lamps.
 { ... }:
 let
   group = "group.bedroom_lights";
@@ -19,6 +20,57 @@ let
   isShortPress = {
     condition = "template";
     value_template = "{{ trigger.to_state.attributes.event_type == 'multi_press_1' }}";
+  };
+
+  # The two lamps (the Eket plug can't dim).
+  dimmable = [
+    "light.bedroom_desk_lamp"
+    "light.bedroom_kajplats_gu10_cws_575lm"
+  ];
+
+  # Holding a button steps both lamps' brightness until it is let go
+  # (long_release), at most ~8 s.
+  dimWhileHeld = button: step: {
+    id = "bedroom_switch_hold_${toString button}";
+    alias = "Bedroom switch: hold to ${if step > 0 then "brighten" else "dim"}";
+    description =
+      "Holding BILRESA button ${toString button} "
+      + (if step > 0 then "brightens the lamps." else "dims the lamps; dimmed all the way they turn off.");
+    mode = "restart";
+    triggers = [ (pressed button) ];
+    conditions = [
+      {
+        condition = "template";
+        value_template = "{{ trigger.to_state.attributes.event_type == 'long_press' }}";
+      }
+    ];
+    actions = [
+      {
+        repeat = {
+          while = [
+            {
+              condition = "template";
+              value_template = "{{ is_state_attr('event.bedroom_switch_button_${toString button}', 'event_type', 'long_press') }}";
+            }
+            {
+              condition = "template";
+              value_template = "{{ repeat.index <= 20 }}";
+            }
+          ];
+          sequence = [
+            {
+              action = "light.turn_on";
+              target.entity_id = dimmable;
+              data = {
+                brightness_step_pct = step;
+                transition = 0.4;
+              };
+            }
+            { delay.milliseconds = 400; }
+          ];
+        };
+      }
+    ];
   };
 in
 {
@@ -64,6 +116,8 @@ in
           }
         ];
       }
+      (dimWhileHeld 1 10)
+      (dimWhileHeld 2 (-10))
     ];
   };
 }
