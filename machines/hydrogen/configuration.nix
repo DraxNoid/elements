@@ -6,6 +6,7 @@
     ../../modules/nixos/services/netboot.nix
     ../../modules/nixos/services/searxng.nix
     ../../modules/nixos/router.nix
+    ./home-assistant.nix
     ./network.nix
     ./zerotier-lan.nix
   ];

@@ -1,0 +1,69 @@
+# The bedroom's lights in Home Assistant (devices from ../../modules/nixos/services/home-assistant.nix).
+#
+# The Eket lamp hangs off a GRILLPLATS plug, which Home Assistant sees as a
+# switch rather than a light, so "turn off the lights" misses it. The group
+# below holds all three, so the app shows one toggle for the whole room, and
+# the BILRESA switch drives that group.
+{ ... }:
+let
+  group = "group.bedroom_lights";
+
+  # A BILRESA button press (Matter event entity; it changes state on every press).
+  pressed = button: {
+    trigger = "state";
+    entity_id = "event.bedroom_switch_button_${toString button}";
+    # A press always sets a new timestamp state; skip coming back online.
+    not_from = [ "unavailable" ];
+    not_to = [ "unavailable" ];
+  };
+  isShortPress = {
+    condition = "template";
+    value_template = "{{ trigger.to_state.attributes.event_type == 'multi_press_1' }}";
+  };
+in
+{
+  services.home-assistant.config = {
+    group.bedroom_lights = {
+      name = "Bedroom lights";
+      icon = "mdi:lightbulb-group";
+      entities = [
+        "light.bedroom_desk_lamp"
+        "light.bedroom_kajplats_gu10_cws_575lm" # Blue floor lamp
+        "switch.bedroom_eket_lamp" # Eket lamp, on the GRILLPLATS plug
+      ];
+    };
+
+    # Next to the UI's automations.yaml ("automation ui"); these show up in the
+    # UI too, read-only.
+    "automation nix" = [
+      {
+        id = "bedroom_switch_on";
+        alias = "Bedroom switch: lights on";
+        description = "BILRESA button 1 turns on both lamps and the Eket plug.";
+        mode = "single";
+        triggers = [ (pressed 1) ];
+        conditions = [ isShortPress ];
+        actions = [
+          {
+            action = "homeassistant.turn_on";
+            target.entity_id = group;
+          }
+        ];
+      }
+      {
+        id = "bedroom_switch_off";
+        alias = "Bedroom switch: lights off";
+        description = "BILRESA button 2 turns off both lamps and the Eket plug.";
+        mode = "single";
+        triggers = [ (pressed 2) ];
+        conditions = [ isShortPress ];
+        actions = [
+          {
+            action = "homeassistant.turn_off";
+            target.entity_id = group;
+          }
+        ];
+      }
+    ];
+  };
+}
