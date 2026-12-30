@@ -24,12 +24,10 @@ data drives are wiped.
   - CurseForge API key (the Minecraft stacks' `CF_API_KEY`)
   - Cloudflare Tunnel token for gethalid.com (halid-site stack, `TUNNEL_TOKEN`)
   - a password for Joplin's WebDAV
-- [ ] **Hardware test on helium (after the robocopy copy)**: helium has no
-      screen or serial port, so QTS switches into the NixOS installer over
-      SSH (kexec, in memory only; services are down meanwhile). Check the
-      network ports, all disks and the fans, and write `facter.json`
-      (`clan machines init-hardware-config helium --backend nixos-facter
-      --target-host admin@10.97.80.3`). Power off and on: back in QTS.
+- [x] **Hardware test on helium** (30 Dec): all 4 ports, all 6 disks, 46 GB,
+      SMART fine on all drives (no reallocated/pending sectors; WD 39k h,
+      Seagates 9-20k h). No fan sensors (QNAP EC, needs `qnap8528`); the EC
+      keeps running the fans. `facter.json` committed.
 - [ ] **UniFi backup**: UniFi web UI → Settings → System → Backup → download.
 - [ ] **Immich database dump**:
       `docker exec immich_postgres pg_dump -U postgres -Fc immich > /share/Container/immich/immich.dump`
@@ -44,9 +42,22 @@ data drives are wiped.
 - [ ] **seedpool torrents, top-up**: run the script from step 0 once more
       (copies only what changed; Failed = 0). After this the QTS share is gone.
 - [ ] `clan vars generate helium` (the secrets above).
-- [ ] `clan machines install helium --target-host admin@10.97.80.3`: kexec
-      from QTS into the installer, then only the 870 EVO is formatted
-      (disko.nix). helium boots BIOS-style, not UEFI.
+- [ ] **kexec into the installer by hand** (nixos-anywhere's own kexec fails on
+      QTS: its `setsid` has no `--wait`, and `/root` is a 400 MB RAM disk).
+      The installer is unpacked in `/share/CACHEDEV1_DATA/.kexec/kexec`, with
+      `run-load` = its `run` script without the final switch. As admin on QTS:
+      stop all containers, `sh run-load`, then in ONE command:
+      `cp kexec /tmp/kexec-bin; sync; fsfreeze -f /share/CACHEDEV1_DATA;
+      sleep 3; cat /sys/block/md1/md/array_state` (must say clean), then
+      `/tmp/kexec-bin -e; fsfreeze -u /share/CACHEDEV1_DATA` (the unfreeze only
+      runs if the switch fails). Never run the switch in the background: a
+      frozen QTS hangs every login, and only the power button helps.
+      The installer gets a DHCP address (10.97.80.126 last time; see the
+      router's dnsmasq log), not .3.
+- [ ] `clan machines install helium --target-host root@<installer-ip>`: only
+      the 870 EVO is formatted (disko.nix). helium boots BIOS-style, not UEFI.
+- [ ] Back in QTS after a test or failure: containers with `unless-stopped`
+      stay off after a manual stop; start them with `docker start`.
 - [ ] If it comes back as QTS: the BIOS still boots the QTS flash (DOM)
       first. Take the DOM (small USB module on the mainboard) out; the BIOS
       then boots the SSD. Putting it back brings QTS back.
