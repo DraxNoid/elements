@@ -85,6 +85,22 @@ in
       ];
     };
 
+    # The living room's LSC Smart Connect lights (Tuya cloud, via Smart Life).
+    # All three are lights, so a light group: one toggle plus a shared
+    # brightness slider.
+    light = [
+      {
+        platform = "group";
+        name = "Living room lights";
+        unique_id = "living_room_lights";
+        entities = [
+          "light.living_room_lsc_smart_gls_a60"
+          "light.living_room_lsc_smart_gls_a60_2"
+          "light.living_room_st64_rgbw"
+        ];
+      }
+    ];
+
     # Next to the UI's automations.yaml ("automation ui"); these show up in the
     # UI too, read-only.
     "automation nix" = [
