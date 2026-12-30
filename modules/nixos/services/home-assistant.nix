@@ -47,14 +47,6 @@ in
         ];
         config = {
           default_config = { };
-          # ha.draxcloud.xyz is proxied by nginx on helium (machines/helium/lan-hosts.nix).
-          http = {
-            use_x_forwarded_for = true;
-            trusted_proxies = [
-              "10.97.80.3"
-              "10.97.80.4"
-            ];
-          };
           # Let automations, scenes and scripts be edited in the UI.
           "automation ui" = "!include automations.yaml";
           "scene ui" = "!include scenes.yaml";
@@ -68,6 +60,17 @@ in
         "scenes.yaml"
         "scripts.yaml"
       ];
+
+      # ha.draxcloud.xyz is proxied by nginx on helium (machines/helium/lan-hosts.nix).
+      # Home Assistant has moved its http settings out of the YAML (which it
+      # now ignores for them) into .storage/http, so trust the proxy there.
+      systemd.services.home-assistant.preStart = lib.mkAfter ''
+        f=${config.services.home-assistant.configDir}/.storage/http
+        if [ -f "$f" ]; then
+          ${lib.getExe pkgs.jq} '.data.stable += {use_x_forwarded_for: true, trusted_proxies: ["10.97.80.3", "10.97.80.4"]}' "$f" > "$f.tmp"
+          mv "$f.tmp" "$f"
+        fi
+      '';
 
       # Speaks Matter to the lamps for Home Assistant; only reachable locally.
       services.matter-server = {
