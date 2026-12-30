@@ -8,6 +8,11 @@
 #   follow the install at http://127.0.0.1:8006 (takes a while), install
 #   Device Console in Windows, then run `winapps-setup --user` to get a
 #   launcher entry for it.
+#
+# Once the install is done, run `docker exec WinApps touch /storage/windows.boot`.
+# dockur only writes that marker on a clean container stop; without it, a hard
+# power-off (2026-12-30: the laptop died in suspend) makes the next start
+# reinstall Windows over a fresh, empty disk.
 let
   winapps = self.inputs.winapps.packages.${pkgs.stdenv.hostPlatform.system};
   user = "deuterium";
