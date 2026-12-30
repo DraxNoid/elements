@@ -80,6 +80,24 @@ in
     winapps.winapps-launcher
   ];
 
+  # Freeze Windows while the laptop sleeps. 2026-12-30 the first suspend with
+  # it running never woke up (the power button had to be held); every suspend
+  # without it resumed fine. Pausing is instant, unlike a 2-minute clean stop.
+  # The marker leaves a pause by WinApps' own AUTOPAUSE alone on resume.
+  powerManagement = {
+    powerDownCommands = ''
+      if [ "$(${pkgs.docker}/bin/docker inspect -f '{{.State.Running}} {{.State.Paused}}' WinApps 2>/dev/null)" = "true false" ]; then
+        ${pkgs.docker}/bin/docker pause WinApps && touch /run/winapps-paused-for-sleep
+      fi
+    '';
+    resumeCommands = ''
+      if [ -e /run/winapps-paused-for-sleep ]; then
+        rm -f /run/winapps-paused-for-sleep
+        ${pkgs.docker}/bin/docker unpause WinApps || true
+      fi
+    '';
+  };
+
   nix.settings = {
     extra-substituters = [ "https://winapps.cachix.org/" ];
     extra-trusted-public-keys = [ "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g=" ];
