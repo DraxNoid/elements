@@ -92,6 +92,12 @@ in
         });
       };
 
+      # Firmware updates for Matter devices: matter-server starts this OTA
+      # provider (by name, from PATH) to serve the image to the device.
+      systemd.services.matter-server.path = [
+        (pkgs.callPackage ../../../pkgs/chip-ota-provider-app.nix { })
+      ];
+
       # The LAN is trusted on the router; from away, over ZeroTier.
       networking.firewall.interfaces.ztz4gjzxkz.allowedTCPPorts = [ 8123 ];
     }
