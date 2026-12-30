@@ -64,11 +64,23 @@ data drives are wiped.
       With the DOM out nothing appears on the network, and a USB stick with the
       installer did not boot either. **Bay 1 is bottom-left** (bottom row 1-4,
       top row 5-8); the SSD sat in bay 5 (top-left). Next try: DOM out, SSD
-      swapped into bay 1, installer stick in a rear port, power on. If that
-      fails: a cheap graphics card + monitor to see the BIOS.
-- [ ] If it comes back as QTS: the BIOS still boots the QTS flash (DOM)
-      first. Take the DOM (small USB module on the mainboard) out; the BIOS
-      then boots the SSD. Putting it back brings QTS back.
+      swapped into bay 1, installer stick in a rear port, power on.
+- [x] **Solved 30 Dec: the BIOS only boots USB devices**, never the SSD (any
+      bay). The installer stick (same GRUB layout as the SSD) booted. helium now
+      boots from that stick in a rear port: GRUB + kernels on its 512 MB ESP
+      (boot-stick.nix, 5 generations), everything else on the SSD. The stick
+      must stay in. kexec from the stick's NixOS hangs on this machine (tried
+      the 25.11 and unstable images), so the install ran from the stick itself:
+      `--phases disko`, mount the stick ESP at /mnt/boot, `--phases install`.
+      The DOM is out, untouched, in a drawer (QTS recovery: QNAP x86 recovery
+      guide, dom.img via dd from the installer). Later: a nano stick or an
+      internal USB-header adapter in place of the rear stick.
+- [x] First boot fixes: Seerr state in /var/lib/seerr, slskd folders, VPN
+      peer (wg-quick strip), Cloudflare token from Portainer stack 31, ACME
+      via 1.1.1.1. Deploy with `--target-host root@10.97.80.3` until ZeroTier
+      is set up. qBittorrent port forwarding needs the restored qBittorrent
+      profile (localhost auth bypass).
+- [ ] Add Samba shares (user uses them from Windows) and notifications.
 - [ ] Mount the old QTS RAID read-only:
       ```
       mdadm --assemble --readonly /dev/md1 /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17AEW5-part3 \
