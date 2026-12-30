@@ -22,9 +22,12 @@ data drives are wiped.
   - CurseForge API key (the Minecraft stacks' `CF_API_KEY`)
   - Cloudflare Tunnel token for gethalid.com (halid-site stack, `TUNNEL_TOKEN`)
   - a password for Joplin's WebDAV
-- [ ] **USB test on helium**: boot the clan installer from USB (screen or
-      serial console), check that the network ports, all disks and the fans
-      work. Nothing is written; reboot returns to QTS.
+- [ ] **Hardware test on helium (after the robocopy copy)**: helium has no
+      screen or serial port, so QTS switches into the NixOS installer over
+      SSH (kexec, in memory only; services are down meanwhile). Check the
+      network ports, all disks and the fans, and write `facter.json`
+      (`clan machines init-hardware-config helium --backend nixos-facter
+      --target-host admin@10.97.80.3`). Power off and on: back in QTS.
 - [ ] **UniFi backup**: UniFi web UI → Settings → System → Backup → download.
 - [ ] **Immich database dump**:
       `docker exec immich_postgres pg_dump -U postgres -Fc immich > /share/Container/immich/immich.dump`
@@ -40,10 +43,12 @@ data drives are wiped.
       `/MIR` instead of `/E`. Copies only what changed; Failed = 0. After
       this the QTS share is gone.
 - [ ] `clan vars generate helium` (the secrets above).
-- [ ] Boot the installer on helium, then
-      `clan machines init-hardware-config helium --backend nixos-facter --target-host root@<installer-ip>`
-      and `clan machines install helium --target-host root@<installer-ip>`.
-      Only the 870 EVO is formatted (disko.nix).
+- [ ] `clan machines install helium --target-host admin@10.97.80.3`: kexec
+      from QTS into the installer, then only the 870 EVO is formatted
+      (disko.nix). helium boots BIOS-style, not UEFI.
+- [ ] If it comes back as QTS: the BIOS still boots the QTS flash (DOM)
+      first. Take the DOM (small USB module on the mainboard) out; the BIOS
+      then boots the SSD. Putting it back brings QTS back.
 - [ ] Mount the old QTS RAID read-only:
       ```
       mdadm --assemble --readonly /dev/md1 /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17AEW5-part3 \
