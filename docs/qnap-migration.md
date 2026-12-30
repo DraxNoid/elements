@@ -9,10 +9,12 @@ data drives are wiped.
 
 ## 0. Preparation (both still on QTS)
 
-- [ ] **Torrents to the Windows PC** (814 GB, qBittorrent may keep seeding),
-      in PowerShell on the PC, drive with ≥ 1 TB free:
-      `robocopy "\\10.97.80.3\JDrive\downloads" "D:\torrents" /E /COPY:DAT /DCOPY:T /R:2 /W:5 /MT:8 /NP /LOG:D:\torrents-copy.log /TEE`
-      Check the summary: Failed = 0.
+- [ ] **seedpool torrents to the Windows PC**: only the 19 from seedpool
+      (279 GB; seedpool counts downloads, so these must not be downloaded
+      again). The 139 public ones (594 GB) aren't kept: after the move they
+      are removed from qBittorrent, and the *arr apps fetch what is still
+      wanted. Run the PowerShell script (robocopy per torrent, into
+      `D:\torrents`) with qBittorrent still seeding; Failed = 0 everywhere.
 - [ ] **Secrets** at hand for `clan vars generate helium` (asked once, stored
       encrypted in `vars/`):
   - Cloudflare API token with DNS edit on draxcloud.xyz (Traefik used one)
@@ -39,9 +41,8 @@ data drives are wiped.
 
 - [ ] Stop all containers in Container Station (databases consistent, files
       no longer change).
-- [ ] **Torrents, top-up**: the robocopy command from step 0 once more, with
-      `/MIR` instead of `/E`. Copies only what changed; Failed = 0. After
-      this the QTS share is gone.
+- [ ] **seedpool torrents, top-up**: run the script from step 0 once more
+      (copies only what changed; Failed = 0). After this the QTS share is gone.
 - [ ] `clan vars generate helium` (the secrets above).
 - [ ] `clan machines install helium --target-host admin@10.97.80.3`: kexec
       from QTS into the installer, then only the 870 EVO is formatted
@@ -101,7 +102,8 @@ data drives are wiped.
 - [ ] **Torrents back** from the PC: share `D:\torrents` on the PC, then on
       helium `mount -t cifs //<pc>/torrents /mnt/pc -o ro,username=<user>`
       and `rsync -a --info=progress2 /mnt/pc/ /data/torrents/`.
-- [ ] Start qBittorrent: it rechecks all 158 torrents and seeds again.
+- [ ] Start qBittorrent, remove the 139 public torrents (without their
+      files: they are gone), let it recheck the 19 seedpool ones; they seed again.
 - [ ] Switch Joplin's sync to WebDAV: `http://helium.internal:8384/`, user `joplin`.
 
 ## 3. Lithium
