@@ -139,8 +139,9 @@ in
         description = "Soulseek password";
         type = "hidden";
       };
+      web-username.description = "Username for the slskd web UI";
       web-password = {
-        description = "Password for the slskd web UI (user: slskd)";
+        description = "Password for the slskd web UI";
         type = "hidden";
       };
     };
@@ -149,7 +150,7 @@ in
       {
         echo "SLSKD_SLSK_USERNAME=$(cat "$prompts/slsk-username")"
         echo "SLSKD_SLSK_PASSWORD=$(cat "$prompts/slsk-password")"
-        echo "SLSKD_USERNAME=slskd"
+        echo "SLSKD_USERNAME=$(cat "$prompts/web-username")"
         echo "SLSKD_PASSWORD=$(cat "$prompts/web-password")"
       } > "$out/env"
     '';
