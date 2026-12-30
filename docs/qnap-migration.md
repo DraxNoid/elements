@@ -81,7 +81,7 @@ data drives are wiped.
       is set up. qBittorrent port forwarding needs the restored qBittorrent
       profile (localhost auth bypass).
 - [x] Samba share `\\10.97.80.3\data` for protium (samba.nix). Notifications: skipped for now.
-- [ ] Mount the old QTS RAID read-only:
+- [x] Mount the old QTS RAID read-only (done 30 Dec; add `blockdev --setro /dev/vg1/lv1` and mount with `ro,noload` so the journal is not replayed; after a reboot run it again):
       ```
       mdadm --assemble --readonly /dev/md1 /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17AEW5-part3 \
         /dev/disk/by-id/ata-ST4000NE0025-2EW107_ZC17AF21-part3 \
@@ -90,11 +90,11 @@ data drives are wiped.
       vgchange -ay vg1
       mkdir -p /mnt/qts && mount -o ro /dev/vg1/lv1 /mnt/qts
       ```
-- [ ] **Game servers** to the SSD: `ssd-move/minecraft-servers/<name>` and
+- [x] **Game servers** to the SSD: `ssd-move/minecraft-servers/<name>` and
       `Container/MinecraftServers/<name>` → `/srv/minecraft/<name>` (names as
       in games.nix), `modpacks` → `/srv/minecraft/modpacks`, `core_keeper` →
       `/srv/core-keeper`.
-- [ ] **App state** (stop the service first, copy, fix ownership, start):
+- [x] **App state** (stop the service first, copy, fix ownership, start):
   - `Container/sonarr`, `radarr`, `lidarr` → `/srv/<app>`
   - `ssd-move/jellyfin08122025/{config,cache}` → `/srv/jellyfin`
   - `Container/jellyseerr` → `/var/lib/private/seerr` (Seerr runs with DynamicUser; its state can only live under /var/lib)
@@ -108,12 +108,21 @@ data drives are wiped.
   - Immich: restore `immich.dump`, then
     `immich-admin change-media-location` (old `/data` → `/data/photos/immich`),
     external library path `/data/photos`, exclusion `**/immich/**`.
-- [ ] **Paths in the apps**: root folders → `/data/media/{shows,anime,movies,music}`;
+- [x] **Paths in the apps**: root folders → `/data/media/{shows,anime,movies,music}`;
       download client qBittorrent → `10.200.0.2:8090`; Seerr, Prowlarr,
       Bazarr → Sonarr/Radarr on `127.0.0.1`; qBittorrent → "Bypass
       authentication for clients on localhost" on (port forwarding).
 - [x] **gethalid.com**: point the tunnel's public hostname at
       `http://127.0.0.1:8088` (was `http://site:8080`; 8080 is UniFi's inform port). Done 30 Dec.
+- [x] Phase 1 notes (30 Dec): game servers in /srv/minecraft/<name>, unused
+      worlds and copies (73 GB) kept in /srv/minecraft/old. qui got its old
+      session secret (clan var qui/secret) so its stored qBittorrent login
+      still decrypts. Jellyfin: encoding.xml transcode path and the
+          library .mblink files rewritten. Cleanuparr had only Transmission as a
+      download client (removed): add qBittorrent (10.200.0.2:8090) there in
+      phase 2. qBittorrent is masked (runtime) until its files are back;
+      ZFS snapshots @before-paths on ssd/srv and ssd/var-lib.
+- [ ] UniFi: user restores the backup in the web UI (https://10.97.80.9:8443).
 - [ ] Check: draxcloud.xyz sites, Jellyfin, Immich, Vaultwarden, UniFi APs,
       gethalid.com, a Minecraft server via `<name>.draxcloud.xyz`.
 
