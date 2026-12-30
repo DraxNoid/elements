@@ -123,6 +123,9 @@ data drives are wiped.
       phase 2. qBittorrent is masked (runtime) until its files are back;
       ZFS snapshots @before-paths on ssd/srv and ssd/var-lib.
 - [x] UniFi: backup restored by the user (30 Dec); the U7-Pro-XG (10.97.80.104) reports in.
+- [x] Everything unmonitored in Sonarr (92), Radarr (48) and Lidarr (350) so
+      nothing re-downloads by itself once qBittorrent is back (the media is
+      gone). The monitored lists before: /root/monitored-before/*.json on helium.
 - [ ] Check: draxcloud.xyz sites, Jellyfin, Immich, Vaultwarden, UniFi APs,
       gethalid.com, a Minecraft server via `<name>.draxcloud.xyz`.
 
