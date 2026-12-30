@@ -30,9 +30,16 @@ let
         USERNAME = rdpUser;
         PASSWORD = rdpPass;
         HOME = home;
-        # Hand any miniDSP (USB vendor 2752) to Windows; a zero product id
-        # matches every product. QEMU attaches it when it is plugged in later.
-        ARGUMENTS = "-device usb-host,vendorid=0x2752";
+        # USB devices for Windows; QEMU also attaches them when plugged in
+        # later. Linux can't use them while Windows runs.
+        ARGUMENTS = builtins.concatStringsSep " " [
+          # Any miniDSP: a missing product id matches every product.
+          "-device usb-host,vendorid=0x2752"
+          # The USB Ethernet adapter (ASIX AX88179B) for PRO DJ LINK: Windows
+          # drives it itself, so the CDJs' discovery broadcasts reach
+          # rekordbox without any Docker networking in between.
+          "-device usb-host,vendorid=0x0b95,productid=0x1790"
+        ];
       };
       ports = [
         "127.0.0.1:8006:8006" # VNC web console, for the install
