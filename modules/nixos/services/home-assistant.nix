@@ -42,6 +42,8 @@ in
           "matter"
           "thread"
           "otbr"
+          # The living room's LSC Smart Connect lights (Tuya, via Smart Life).
+          "tuya"
         ];
         config = {
           default_config = { };
