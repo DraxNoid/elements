@@ -131,7 +131,11 @@ data drives are wiped.
 
 ## 2. Old drives → ZFS raidz2
 
-- [ ] **Own data to lithium** (≈ 1.2 TB; lithium has 1.6 TB free), from
+- [ ] **Own data to the Windows PC** (not lithium: receiving at full speed
+      starved the router VM on lithium and cut the internet to ~100 Mbit/s).
+      Share `helium-backup` on 10.97.80.158 (PC name lithium), local account
+      `helium`; mount on helium as `/mnt/pc` (cifs, user types the password),
+      `/root/copy-to-pc.sh`, log `/root/copy-to-pc.log`. 1.0 TB, from
       `/mnt/qts`: `Download/{Photos,Documents,backup,Minecraft}`, `Container/immich`,
       the unique Nextcloud files (`Container/nextcloud2/data/data/draxnoid/files`:
       Photos/2023, Photos/2022, Videos/E1 Racing, InstantUpload/Screenshots,
@@ -139,7 +143,7 @@ data drives are wiped.
 - [ ] Unmount and stop the old RAID: `umount /mnt/qts; vgchange -an vg1; mdadm --stop /dev/md1`.
 - [ ] Create the pool and datasets (commands in `machines/helium/hdd.nix`),
       set `poolExists = true` there, update helium.
-- [ ] **Own data back** from lithium: photos → `/data/photos`, documents →
+- [ ] **Own data back** from the PC (`/mnt/pc`): photos → `/data/photos`, documents →
       `/data/documents` (Joplin → `/data/documents/joplin`), backup →
       `/data/backup`.
 - [ ] **Torrents back** from the PC: share `D:\torrents` on the PC, then on
