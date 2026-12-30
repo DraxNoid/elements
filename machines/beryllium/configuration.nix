@@ -79,6 +79,18 @@
     allowRiskyCriticalPowerAction = true;
   };
 
+  # miniDSP control (volume, presets, PEQ/crossover, REW filter import) with
+  # minidsp-rs: the official Device Console has no Linux build. The package
+  # ships no udev rules; uaccess gives the logged-in user the device. It has to
+  # sort before 73-seat-late.rules, so not services.udev.extraRules (99-local).
+  environment.systemPackages = [ pkgs.minidsp ];
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-minidsp.rules" ''
+      SUBSYSTEM=="usb", ATTR{idVendor}=="2752", TAG+="uaccess"
+      SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2752", TAG+="uaccess"
+    '')
+  ];
+
   services.displayManager.autoLogin = {
     enable = true;
     user = "deuterium";
