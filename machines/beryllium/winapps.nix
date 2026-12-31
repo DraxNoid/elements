@@ -108,6 +108,29 @@ in
   home-manager.users.${user} = {
     home.packages = [
       (pkgs.writeShellScriptBin "minidsp-console" ''
+        # QEMU's vendorid match only takes a miniDSP that is there when
+        # Windows starts: the container has no udev, so libusb never sees a
+        # later plug-in. Hand it over by device node through the QEMU monitor
+        # once the container is running (the launch may first start or
+        # unpause it). Linux loses the device (audio, HID) while Windows has it.
+        (
+          for _ in $(seq 60); do
+            [ "$(${pkgs.docker}/bin/docker inspect -f '{{.State.Running}} {{.State.Paused}}' WinApps 2>/dev/null)" = "true false" ] && break
+            sleep 2
+          done
+          for dev in /sys/bus/usb/devices/*; do
+            [ "$(cat "$dev/idVendor" 2>/dev/null)" = 2752 ] || continue
+            node=$(printf '/dev/bus/usb/%03d/%03d' "$(cat "$dev/busnum")" "$(cat "$dev/devnum")")
+            ${pkgs.docker}/bin/docker exec WinApps sh -c '
+              mon() { (echo "$1"; sleep 2) | nc -U -q2 /run/shm/monitor.sock; }
+              mon "info usb" | grep -q "Product miniDSP" && exit
+              mon "device_del minidsp" >/dev/null
+              sleep 1
+              mon "device_add usb-host,id=minidsp,hostdevice='"$node"'" >/dev/null
+            '
+            break
+          done
+        ) >/dev/null 2>&1 &
         exec ${winapps.winapps}/bin/winapps manual 'C:\Users\${rdpUser}\AppData\Local\Programs\minidsp-device-console\MiniDSP Device Console.exe' "$@"
       '')
       # rekordbox installs every version into its own folder: update the
