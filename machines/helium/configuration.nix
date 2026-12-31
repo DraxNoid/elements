@@ -16,6 +16,7 @@
     ./backups.nix
     ./samba.nix
     ./lan-hosts.nix
+    ./dashboard.nix
   ];
 
   clan.core.deployment.requireExplicitUpdate = true;

@@ -28,6 +28,16 @@
       # into the QNAP and passed through to this VM.
       elements.homeAssistant.threadRadio = "/dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_b80a41058f75f0119e85a32f1045c30f-if00-port0";
 
+      # Stats for the dashboard on helium (machines/helium/dashboard.nix). The
+      # LAN is trusted here, so only the LAN can reach it.
+      services.glances = {
+        enable = true;
+        extraArgs = [
+          "--webserver"
+          "--disable-webui"
+        ];
+      };
+
       systemd.network.links = {
         "10-wan" = {
           matchConfig.PermanentMACAddress = "52:54:00:bf:73:4a";
