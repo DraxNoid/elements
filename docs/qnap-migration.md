@@ -213,4 +213,4 @@ The router is down from shutting hydrogen down until its VM runs on NixOS
 - [ ] Delete the robocopy copy on the PC once qBittorrent seeds everything.
 - [x] **Sonarr/Radarr/Lidarr rescanned** 31 Dec 17:05: keep-folder.txt in each /data/media root (an empty root folder blocks rescans); files now 0/0/0, nothing monitored.
 - [x] beryllium mounts helium's Samba share at /mnt/helium (4f9575d; /mnt/nas2 NFS gone).
-- [x] Cleanup 31 Dec: PC shares unmounted on helium, helium-temp-migration key removed from lithium. Left: /data.ssd-old (helium), helium-own on lithium, PC copy + shares + helium Windows account (keep the PC copy until helium is backed up to lithium in phase 3).
+- [x] Cleanup 31 Dec: PC shares unmounted on helium, helium-temp-migration key removed from lithium. /data.ssd-old (helium) and helium-own (lithium) deleted after user confirmed Immich. Left: PC copy + shares + helium Windows account (keep the PC copy until helium is backed up to lithium in phase 3).
