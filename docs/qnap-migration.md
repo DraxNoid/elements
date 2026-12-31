@@ -131,7 +131,7 @@ data drives are wiped.
 
 ## 2. Old drives → ZFS raidz2
 
-- [ ] **Own data to the Windows PC** (not lithium: receiving at full speed
+- [x] **Own data to the Windows PC** (not lithium: receiving at full speed
       starved the router VM on lithium and cut the internet to ~100 Mbit/s).
       Share `helium-backup` on 10.97.80.158 (PC name lithium), local account
       `helium`; mount on helium as `/mnt/pc` (cifs, user types the password),
@@ -140,6 +140,12 @@ data drives are wiped.
       the unique Nextcloud files (`Container/nextcloud2/data/data/draxnoid/files`:
       Photos/2023, Photos/2022, Videos/E1 Racing, InstantUpload/Screenshots,
       JoplinSync + JoplinSync Backup). Verify with `rsync --checksum --dry-run`.
+      Done 31 Dec 04:41, verified by checksum 10:04: all identical except
+      `Documents/POPOS BACKUP/1.38/mine_ae.sh` (a lolMiner script Windows
+      Defender refuses), kept on helium in `/root/kept-from-old-raid/`.
+      `node_modules` folders and Dynmap tiles went as tars in `archives/`
+      (`node_modules.tar`, `dynmap-tiles.tar`, compared with `tar -d`: identical);
+      unpack those when copying back.
 - [ ] Unmount and stop the old RAID: `umount /mnt/qts; vgchange -an vg1; mdadm --stop /dev/md1`.
 - [ ] Create the pool and datasets (commands in `machines/helium/hdd.nix`),
       set `poolExists = true` there, update helium.
