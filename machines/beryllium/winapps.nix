@@ -73,12 +73,47 @@ let
       ];
     };
   };
+
+  # QEMU's vendorid match only takes a miniDSP that is there when Windows
+  # starts: the container has no udev, so libusb never sees a later plug-in,
+  # and a replug gets a new device number. This hands the miniDSP to the
+  # running Windows by device node through the QEMU monitor, replacing a stale
+  # entry from an earlier plug-in. Linux loses it (audio, HID) meanwhile.
+  # Runs on every plug-in (udev) and on each Device Console launch.
+  minidspToWindows = pkgs.writeShellScriptBin "minidsp-to-windows" ''
+    docker=${pkgs.docker}/bin/docker
+    [ "$($docker inspect -f '{{.State.Running}} {{.State.Paused}}' WinApps 2>/dev/null)" = "true false" ] || exit 0
+    for dev in /sys/bus/usb/devices/*; do
+      [ "$(cat "$dev/idVendor" 2>/dev/null)" = 2752 ] || continue
+      node=$(printf '/dev/bus/usb/%03d/%03d' "$(cat "$dev/busnum")" "$(cat "$dev/devnum")")
+      exec $docker exec WinApps sh -c '
+        mon() { (echo "$1"; sleep 2) | nc -U -q2 /run/shm/monitor.sock; }
+        # Attached: listed with a real address, not the empty "Device 0.0".
+        mon "info usb" | grep "Product miniDSP" | grep -qv "Device 0\.0" && exit
+        mon "device_del minidsp" >/dev/null
+        sleep 1
+        mon "device_add usb-host,id=minidsp,hostdevice='"$node"'" >/dev/null
+      '
+    done
+  '';
 in
 {
   environment.systemPackages = [
     winapps.winapps
     winapps.winapps-launcher
+    minidspToWindows
   ];
+
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2752", TAG+="systemd", ENV{SYSTEMD_WANTS}+="minidsp-to-windows.service"
+  '';
+  systemd.services.minidsp-to-windows = {
+    description = "Hand a plugged-in miniDSP to the WinApps Windows VM";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${minidspToWindows}/bin/minidsp-to-windows";
+    };
+  };
 
   # Freeze Windows while the laptop sleeps. 2026-12-30 the first suspend with
   # it running never woke up (the power button had to be held); every suspend
@@ -108,28 +143,14 @@ in
   home-manager.users.${user} = {
     home.packages = [
       (pkgs.writeShellScriptBin "minidsp-console" ''
-        # QEMU's vendorid match only takes a miniDSP that is there when
-        # Windows starts: the container has no udev, so libusb never sees a
-        # later plug-in. Hand it over by device node through the QEMU monitor
-        # once the container is running (the launch may first start or
-        # unpause it). Linux loses the device (audio, HID) while Windows has it.
+        # Windows may only now be starting or unpausing: hand it the miniDSP
+        # once it runs. See minidsp-to-windows.
         (
           for _ in $(seq 60); do
             [ "$(${pkgs.docker}/bin/docker inspect -f '{{.State.Running}} {{.State.Paused}}' WinApps 2>/dev/null)" = "true false" ] && break
             sleep 2
           done
-          for dev in /sys/bus/usb/devices/*; do
-            [ "$(cat "$dev/idVendor" 2>/dev/null)" = 2752 ] || continue
-            node=$(printf '/dev/bus/usb/%03d/%03d' "$(cat "$dev/busnum")" "$(cat "$dev/devnum")")
-            ${pkgs.docker}/bin/docker exec WinApps sh -c '
-              mon() { (echo "$1"; sleep 2) | nc -U -q2 /run/shm/monitor.sock; }
-              mon "info usb" | grep -q "Product miniDSP" && exit
-              mon "device_del minidsp" >/dev/null
-              sleep 1
-              mon "device_add usb-host,id=minidsp,hostdevice='"$node"'" >/dev/null
-            '
-            break
-          done
+          ${minidspToWindows}/bin/minidsp-to-windows
         ) >/dev/null 2>&1 &
         exec ${winapps.winapps}/bin/winapps manual 'C:\Users\${rdpUser}\AppData\Local\Programs\minidsp-device-console\MiniDSP Device Console.exe' "$@"
       '')
