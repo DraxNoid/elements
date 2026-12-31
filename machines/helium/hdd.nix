@@ -7,14 +7,14 @@
 #   ata-ST4000NE0025-2EW107_ZC17AF21    |  the old QTS RAID 5 (md1 -> vg1/lv1,
 #   ata-ST4000NE0025-2EW107_ZC17A36R    |  ext4), wiped once its data is copied
 #   ata-WDC_WD4003FFBX-68MU3N0_VBGJNL5F /
-#   + one spare 4 TB drive (temporary copy, then the 5th raidz2 member)
 #
-# Target: raidz2 over all five (about 12 TB usable, any two may fail):
+# Created 31 Dec 2026 as raidz2 over these four (6.9 TiB usable, any two may
+# fail); a spare 4 TB drive can join later with raidz expansion:
 #   zpool create -o ashift=12 \
 #     -O compression=zstd -O atime=off -O xattr=sa -O acltype=posixacl \
 #     -O mountpoint=none -O com.sun:auto-snapshot=false \
-#     hdd raidz2 <four old drives>
-#   zpool attach hdd raidz2-0 <spare>    # raidz expansion, OpenZFS 2.3+
+#     hdd raidz2 <the four drives above>
+#   zpool attach hdd raidz2-0 <new drive>    # raidz expansion, OpenZFS 2.3+
 #
 # Layout (snapshots only where the data can't be downloaded again):
 #   /data                  hdd/data            recordsize=1M, no snapshots
@@ -32,12 +32,13 @@
 #   zfs create -o recordsize=128K -o com.sun:auto-snapshot=true hdd/data/photos
 #   (same for documents and backup)
 #
-# The torrents move from QTS's /downloads to /data/torrents/complete: their
-# save paths are rewritten during the copy, so all 158 keep seeding.
+# The 19 seedpool torrents come back from the Windows PC into
+# /data/torrents/complete, with their save paths rewritten; the public ones
+# were dropped.
 { lib, ... }:
 let
   # Flip to true once the pool exists, so boot imports it.
-  poolExists = false;
+  poolExists = true;
 in
 {
   boot.zfs.extraPools = lib.mkIf poolExists [ "hdd" ];
