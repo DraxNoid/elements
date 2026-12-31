@@ -24,6 +24,11 @@ let
     after = [ "proton-vpn.service" ];
     bindsTo = [ "proton-vpn.service" ];
     serviceConfig.NetworkNamespacePath = "/run/netns/${ns}";
+    # `ip netns exec` swaps in /etc/netns/<ns>/resolv.conf, systemd's
+    # NetworkNamespacePath doesn't: without this the apps ask 127.0.0.53,
+    # which doesn't exist inside the namespace, and trackers fail with
+    # "Host not found". Proton's DNS also keeps lookups inside the VPN.
+    serviceConfig.BindReadOnlyPaths = [ "/etc/netns/${ns}/resolv.conf:/etc/resolv.conf" ];
   };
 in
 {
