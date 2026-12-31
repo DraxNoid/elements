@@ -11,6 +11,8 @@
   };
   services.vaultwarden = {
     enable = true;
+    package = pkgs.unstable.vaultwarden; # newer than 26.11's
+    webVaultPackage = pkgs.unstable.vaultwarden.webvault;
     # The old /share/Container/vaultwarden goes here (db.sqlite3,
     # attachments, rsa_key*).
     backupDir = null;

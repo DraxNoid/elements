@@ -60,6 +60,7 @@ in
     };
     radarr = {
       enable = true;
+      package = pkgs.unstable.radarr; # newer than 26.11's
       group = "media";
       dataDir = "/srv/radarr";
       openFirewall = true;
@@ -77,6 +78,7 @@ in
     };
     prowlarr = {
       enable = true;
+      package = pkgs.unstable.prowlarr; # newer than 26.11's
       openFirewall = true;
     };
     flaresolverr = {
