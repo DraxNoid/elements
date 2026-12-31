@@ -164,6 +164,52 @@ in
             };
           }
           {
+            # The fan page (fans.nix): the curve or a fixed speed.
+            "helium fans" = {
+              href = url "fans";
+              icon = "mdi-fan";
+              widget = {
+                type = "customapi";
+                url = "http://127.0.0.1:8097/status.json";
+                refreshInterval = 5000;
+                mappings = [
+                  {
+                    field = "mode";
+                    label = "Mode";
+                    remap = [
+                      {
+                        value = "auto";
+                        to = "Curve";
+                      }
+                      {
+                        any = true;
+                        to = "Manual";
+                      }
+                    ];
+                  }
+                  {
+                    field = "fan1";
+                    label = "Fan";
+                    format = "number";
+                    suffix = "rpm";
+                  }
+                  {
+                    field = "cpu";
+                    label = "CPU";
+                    format = "number";
+                    suffix = "°C";
+                  }
+                  {
+                    field = "disk";
+                    label = "Disks";
+                    format = "number";
+                    suffix = "°C";
+                  }
+                ];
+              };
+            };
+          }
+          {
             "hydrogen" = {
               description = "Router (10.97.80.1)";
               icon = "nixos.svg";

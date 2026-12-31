@@ -9,8 +9,19 @@
 #
 # The fans form one group (pwm1). If helium-fans stops, it hands them back
 # to the EC.
+#
+# https://fans.draxcloud.xyz (fans-web.py) switches between the curve and a
+# fixed speed: it writes "auto" or a percentage to /var/lib/helium-fans/mode,
+# and helium-fans reports in /run/helium-fans/status.json. A fixed speed
+# still gives way to full speed when a sensor reaches its full-speed point.
 { config, pkgs, ... }:
 let
+  webPort = 8097;
+
+  fansWeb = pkgs.writers.writePython3Bin "helium-fans-web" {
+    flakeIgnore = [ "E501" ];
+  } (builtins.readFile ./fans-web.py);
+
   qnap8528 = config.boot.kernelPackages.callPackage ../../pkgs/qnap8528.nix { };
 
   # pwm (0-255) for a temperature: `min` at or below `low`, 255 at or above
@@ -41,6 +52,8 @@ in
     serviceConfig = {
       Restart = "always";
       RestartSec = 5;
+      RuntimeDirectory = "helium-fans";
+      RuntimeDirectoryMode = "0755";
     };
     script = ''
       hwmon() {
@@ -59,6 +72,7 @@ in
       echo 1 > "$ec/pwm1_enable"
 
       pwm=128
+      auto=128
       # Follow Tccd1 (temp3, the die itself), not Tctl (temp1): Tctl reads
       # 10-20 °C above the die and jumps with every short burst. Averaged
       # over 30 s so the fans follow the trend.
@@ -84,12 +98,59 @@ in
           [ "$w" -gt "$want" ] && want=$w
         done
         # Up at once, down slowly: Tctl jumps by 15 °C with short bursts.
-        if [ "$want" -ge "$pwm" ]; then pwm=$want
-        else pwm=$(( pwm - 5 > want ? pwm - 5 : want ))
+        if [ "$want" -ge "$auto" ]; then auto=$want
+        else auto=$(( auto - 5 > want ? auto - 5 : want ))
         fi
+
+        # The mode from the web page: "auto", or a fixed percentage that
+        # still gives way to full speed when a sensor is past its limit.
+        mode=$(cat /var/lib/helium-fans/mode 2>/dev/null || true)
+        case "$mode" in
+          "" | *[!0-9]*) mode=auto; pwm=$auto ;;
+          *)
+            mode=$(( 10#$mode < 20 ? 20 : 10#$mode > 100 ? 100 : 10#$mode ))
+            pwm=$(( mode * 255 / 100 ))
+            [ "$want" -ge 255 ] && pwm=255
+            ;;
+        esac
         echo "$pwm" > "$ec/pwm1"
+
+        disk=0
+        for t in "$ec"/temp*_input; do
+          [ "$t" = "$ec/temp1_input" ] && continue
+          v=$(( $(cat "$t") / 1000 ))
+          [ "$v" -gt "$disk" ] && disk=$v
+        done
+        printf '{"mode":"%s","pwm":%d,"curve":%d,"cpu":%d,"system":%d,"disk":%d,"fan1":%d,"fan4":%d}\n' \
+          "$mode" "$pwm" "$auto" $(( sum / ''${#recent[@]} / 1000 )) \
+          $(( $(cat "$ec/temp1_input") / 1000 )) "$disk" \
+          "$(cat "$ec/fan1_input")" "$(cat "$ec/fan4_input")" \
+          > /run/helium-fans/status.json.tmp
+        mv /run/helium-fans/status.json.tmp /run/helium-fans/status.json
         sleep 5
       done
     '';
+  };
+
+  systemd.services.helium-fans-web = {
+    description = "Web page to set helium's fan mode";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = "${fansWeb}/bin/helium-fans-web ${toString webPort} /var/lib/helium-fans/mode /run/helium-fans/status.json";
+      DynamicUser = true;
+      StateDirectory = "helium-fans";
+      Restart = "always";
+    };
+  };
+
+  services.nginx.virtualHosts."fans.draxcloud.xyz" = {
+    useACMEHost = "draxcloud.xyz";
+    forceSSL = true;
+    extraConfig = ''
+      allow 10.97.80.0/24;
+      allow 10.97.81.0/24;
+      deny all;
+    '';
+    locations."/".proxyPass = "http://127.0.0.1:${toString webPort}";
   };
 }
