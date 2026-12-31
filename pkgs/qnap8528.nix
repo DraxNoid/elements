@@ -24,19 +24,25 @@ stdenv.mkDerivation {
   nativeBuildInputs = kernel.moduleBuildDependencies;
   makeFlags = kernelModuleMakeFlags ++ [
     "KERNEL_DIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+    "INSTALL_MOD_PATH=${placeholder "out"}"
+    "INSTALL_MOD_DIR=extra"
+    "INSTALL_MOD_STRIP=1"
+    "DEPMOD=true"
   ];
 
-  installPhase = ''
-    runHook preInstall
-    install -D -m 0444 qnap8528.ko \
-      $out/lib/modules/${kernel.modDirVersion}/extra/qnap8528.ko
-    runHook postInstall
-  '';
+  # modules_install, not a plain copy: it also writes the .cer the kernel's
+  # module signing (kmodigest) expects next to each module.
+  installFlags = [
+    "-C"
+    "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+    "M=$(PWD)"
+  ];
+  installTargets = [ "modules_install" ];
 
   meta = {
     description = "hwmon driver for the QNAP IT8528 embedded controller";
     homepage = "https://github.com/0xGiddi/qnap8528";
-    license = lib.licenses.gpl2Only;
+    license = lib.licenses.gpl2Plus;
     platforms = [ "x86_64-linux" ];
   };
 }
