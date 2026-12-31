@@ -41,6 +41,7 @@
   # `immich-admin change-media-location`.
   services.immich = {
     enable = true;
+    package = pkgs.unstable.immich; # 4.x; 26.11 has 3.4
     mediaLocation = "/data/photos/immich";
     host = "127.0.0.1";
     accelerationDevices = null;
