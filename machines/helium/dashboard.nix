@@ -17,7 +17,7 @@ let
   glances = host: metric: {
     type = "glances";
     url = "http://${host}:${toString glancesPort}";
-    version = 5;
+    version = 4;
     inherit metric;
     chart = false;
   };
@@ -98,7 +98,7 @@ in
         glances = {
           label = "helium";
           url = "http://127.0.0.1:${toString glancesPort}";
-          version = 5;
+          version = 4;
           cpu = true;
           mem = true;
           cputemp = true;
@@ -110,7 +110,7 @@ in
         glances = {
           label = "hydrogen";
           url = "http://10.97.80.1:${toString glancesPort}";
-          version = 5;
+          version = 4;
           cpu = true;
           mem = true;
           uptime = true;
@@ -301,6 +301,7 @@ in
   # Stats for the Servers row; only Homepage, on this machine, asks.
   services.glances = {
     enable = true;
+    package = pkgs.callPackage ../../pkgs/glances4.nix { };
     extraArgs = [
       "--webserver"
       "--disable-webui"

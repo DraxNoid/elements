@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ../../modules/nixos/services/adguardhome.nix
@@ -32,6 +37,7 @@
       # LAN is trusted here, so only the LAN can reach it.
       services.glances = {
         enable = true;
+        package = pkgs.callPackage ../../pkgs/glances4.nix { };
         extraArgs = [
           "--webserver"
           "--disable-webui"
