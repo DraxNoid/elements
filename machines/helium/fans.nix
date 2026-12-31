@@ -4,7 +4,8 @@
 # report to it, sat at 90-95 °C. qnap8528 exposes the fans through hwmon
 # (fanN_input, pwmN, pwmN_enable: 1 = host sets pwmN, 2 = EC automatic), and
 # helium-fans sets the speed from the CPU and disk temperatures instead.
-# At pwm 178 (70%) fan1 runs ~6150 rpm and the CPU drops to ~80 °C.
+# Measured idle (Tccd): pwm 90 (35%, fan1 ~2950 rpm) ~61 °C, pwm 120 (47%)
+# ~62 °C; the 90-95 °C under QTS's 30% was heat built up over hours.
 #
 # The fans form one group (pwm1). If helium-fans stops, it hands them back
 # to the EC.
@@ -57,10 +58,17 @@ in
       trap 'echo 2 > "$ec/pwm1_enable"' EXIT
       echo 1 > "$ec/pwm1_enable"
 
-      pwm=255
+      pwm=128
+      # Tctl jumps by 20 °C for a few seconds with short bursts; average the
+      # last 30 s so the fans follow the trend, not every burst.
+      recent=()
       while true; do
-        # CPU (Tctl): quiet up to 55 °C, full speed from 85 °C.
-        want=$(curve "$(cat "$cpu/temp1_input")" 55 85 90)
+        recent=( "''${recent[@]: -5}" "$(cat "$cpu/temp1_input")" )
+        sum=0
+        for t in "''${recent[@]}"; do sum=$(( sum + t )); done
+        # CPU: quiet up to 70 °C, full speed from 90 °C. At pwm 90 (~35%,
+        # fan1 ~2950 rpm) it settles around 61 °C while idle.
+        want=$(curve $(( sum / ''${#recent[@]} )) 70 90 90)
         # The EC's own sensors: temp1 (system, ~60 °C while the CPU is hot)
         # full speed from 80 °C; the rest (disks, ~36 °C) from 50 °C.
         for t in "$ec"/temp*_input; do
