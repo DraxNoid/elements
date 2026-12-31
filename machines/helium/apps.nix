@@ -68,7 +68,8 @@
 
   # --- WebDAV for Joplin: http://10.97.80.3:8384 ----------------------------
   # Joplin -> Synchronisation -> WebDAV, URL http://helium.internal:8384/
-  # (or over ZeroTier). Notes land in /data/documents/joplin.
+  # (helium.internal does not resolve yet: use http://10.97.80.3:8384/).
+  # Notes land in /data/documents/joplin.
   clan.core.vars.generators.joplin-webdav = {
     prompts.password = {
       description = "Password for Joplin's WebDAV sync (user: joplin)";
