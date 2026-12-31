@@ -171,8 +171,9 @@ data drives are wiped.
       /root/BT_backup.before-phase2), default paths /data/torrents/{complete,incomplete}.
       All 19 at 100 %, 0 bytes downloaded; the 6 that were paused before stay paused.
       Proton forwards port 49307 to qBittorrent.
-- [ ] Cleanuparr: user adds qBittorrent in its web UI (host http://10.200.0.2:8090,
+- [x] Cleanuparr: user adds qBittorrent in its web UI (host http://10.200.0.2:8090,
       user admin; the password is only stored encrypted in qui).
+      Done 31 Dec 14:57 (the new version also needed a login account, created by the user).
 - [ ] Switch Joplin's sync to WebDAV: `http://helium.internal:8384/`, user `joplin`.
 
 ## 3. Lithium
