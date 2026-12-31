@@ -161,11 +161,18 @@ data drives are wiped.
       photos/videos → /data/photos/nextcloud, JoplinSync → /data/documents/joplin-old,
       Minecraft → /data/backup/minecraft, immich.dump + postgres → /data/backup/immich-db,
       archives unpacked in place.
-- [ ] **Torrents back** from the PC: share `D:\torrents` on the PC, then on
+- [x] **Torrents back** from the PC: share `D:\torrents` on the PC, then on
       helium `mount -t cifs //<pc>/torrents /mnt/pc -o ro,username=<user>`
       and `rsync -a --info=progress2 /mnt/pc/ /data/torrents/`.
-- [ ] Start qBittorrent, remove the 139 public torrents (without their
+- [x] Start qBittorrent, remove the 139 public torrents (without their
       files: they are gone), let it recheck the 19 seedpool ones; they seed again.
+      Done 31 Dec 14:15: copied to /data/torrents/complete (mounted at
+      /mnt/pc-torrents), fastresume save paths rewritten offline (old list in
+      /root/BT_backup.before-phase2), default paths /data/torrents/{complete,incomplete}.
+      All 19 at 100 %, 0 bytes downloaded; the 6 that were paused before stay paused.
+      Proton forwards port 49307 to qBittorrent.
+- [ ] Cleanuparr: user adds qBittorrent in its web UI (host http://10.200.0.2:8090,
+      user admin; the password is only stored encrypted in qui).
 - [ ] Switch Joplin's sync to WebDAV: `http://helium.internal:8384/`, user `joplin`.
 
 ## 3. Lithium
