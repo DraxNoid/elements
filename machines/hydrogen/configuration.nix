@@ -35,6 +35,9 @@
         extraArgs = [
           "--webserver"
           "--disable-webui"
+          # Glances binds only localhost unless told; the LAN address, not the WAN.
+          "--bind"
+          "10.97.80.1"
         ];
       };
 

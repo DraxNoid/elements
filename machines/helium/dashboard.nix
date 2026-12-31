@@ -17,7 +17,7 @@ let
   glances = host: metric: {
     type = "glances";
     url = "http://${host}:${toString glancesPort}";
-    version = 4;
+    version = 5;
     inherit metric;
     chart = false;
   };
@@ -51,7 +51,12 @@ in
         echo "HOMEPAGE_VAR_SONARR=$(key /srv/sonarr/config.xml)"
         echo "HOMEPAGE_VAR_RADARR=$(key /srv/radarr/config.xml)"
         echo "HOMEPAGE_VAR_PROWLARR=$(key /var/lib/prowlarr/config.xml)"
-        echo "HOMEPAGE_VAR_SEERR=$(jq -r .main.apiKey /var/lib/seerr/settings.json)"
+        # Seerr can still be rewriting its settings when this runs; wait for it.
+        for _ in $(seq 30); do
+          seerr=$(jq -r ".main.apiKey // empty" /var/lib/seerr/settings.json 2>/dev/null) && [ -n "$seerr" ] && break
+          sleep 1
+        done
+        echo "HOMEPAGE_VAR_SEERR=$seerr"
       } > /run/homepage-api-keys/env
     '';
   };
@@ -78,6 +83,30 @@ in
     };
 
     widgets = [
+      # One summary per server, with uptime, in the top bar.
+      {
+        glances = {
+          label = "helium";
+          url = "http://127.0.0.1:${toString glancesPort}";
+          version = 5;
+          cpu = true;
+          mem = true;
+          cputemp = true;
+          uptime = true;
+          disk = "/srv";
+        };
+      }
+      {
+        glances = {
+          label = "hydrogen";
+          url = "http://10.97.80.1:${toString glancesPort}";
+          version = 5;
+          cpu = true;
+          mem = true;
+          uptime = true;
+          disk = "/";
+        };
+      }
       {
         datetime = {
           text_size = "xl";
