@@ -61,6 +61,16 @@ in
     '';
   };
 
+  # Homepage keeps its config in memory; restart it when a deploy changes it.
+  systemd.services.homepage-dashboard.restartTriggers =
+    map (f: config.environment.etc."homepage-dashboard/${f}".source)
+      [
+        "services.yaml"
+        "settings.yaml"
+        "widgets.yaml"
+        "bookmarks.yaml"
+      ];
+
   services.homepage-dashboard = {
     enable = true;
     allowedHosts = "home.draxcloud.xyz";
