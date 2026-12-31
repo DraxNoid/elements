@@ -64,7 +64,10 @@ in
       # over 30 s so the fans follow the trend.
       recent=()
       while true; do
-        recent=( "''${recent[@]: -5}" "$(cat "$cpu/temp3_input")" )
+        recent+=( "$(cat "$cpu/temp3_input")" )
+        # Keep the last 6. (Not "''${recent[@]: -6}": that is empty while the
+        # list is shorter than 6, so it would never grow.)
+        while [ "''${#recent[@]}" -gt 6 ]; do recent=( "''${recent[@]:1}" ); done
         sum=0
         for t in "''${recent[@]}"; do sum=$(( sum + t )); done
         # CPU die: quiet up to 68 °C, full speed from 85 °C. At pwm 90 (~35%,
