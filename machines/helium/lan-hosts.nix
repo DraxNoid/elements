@@ -35,6 +35,8 @@ in
     "radarr.draxcloud.xyz" = local config.services.radarr.settings.server.port;
     "prowlarr.draxcloud.xyz" = local config.services.prowlarr.settings.server.port;
     "qui.draxcloud.xyz" = local config.services.qui.settings.port;
+    # In the VPN namespace (torrents.nix).
+    "slskd.draxcloud.xyz" = host "http://10.200.0.2:5030" { };
     # UniFi serves only HTTPS, with its own self-signed certificate.
     "unifi.draxcloud.xyz" = host "https://127.0.0.1:8443" {
       extraConfig = "proxy_ssl_verify off;";

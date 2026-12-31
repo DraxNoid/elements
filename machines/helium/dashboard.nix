@@ -262,6 +262,13 @@ in
               description = "qBittorrent, behind Proton VPN";
             };
           }
+          {
+            slskd = {
+              href = url "slskd";
+              icon = "slskd.svg";
+              description = "Soulseek, behind Proton VPN";
+            };
+          }
         ];
       }
       {
