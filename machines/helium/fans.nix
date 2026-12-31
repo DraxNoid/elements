@@ -59,16 +59,17 @@ in
       echo 1 > "$ec/pwm1_enable"
 
       pwm=128
-      # Tctl jumps by 20 °C for a few seconds with short bursts; average the
-      # last 30 s so the fans follow the trend, not every burst.
+      # Follow Tccd1 (temp3, the die itself), not Tctl (temp1): Tctl reads
+      # 10-20 °C above the die and jumps with every short burst. Averaged
+      # over 30 s so the fans follow the trend.
       recent=()
       while true; do
-        recent=( "''${recent[@]: -5}" "$(cat "$cpu/temp1_input")" )
+        recent=( "''${recent[@]: -5}" "$(cat "$cpu/temp3_input")" )
         sum=0
         for t in "''${recent[@]}"; do sum=$(( sum + t )); done
-        # CPU: quiet up to 70 °C, full speed from 90 °C. At pwm 90 (~35%,
-        # fan1 ~2950 rpm) it settles around 61 °C while idle.
-        want=$(curve $(( sum / ''${#recent[@]} )) 70 90 90)
+        # CPU die: quiet up to 68 °C, full speed from 85 °C. At pwm 90 (~35%,
+        # fan1 ~2950 rpm) it sits around 60 °C with the copies running.
+        want=$(curve $(( sum / ''${#recent[@]} )) 68 85 90)
         # The EC's own sensors: temp1 (system, ~60 °C while the CPU is hot)
         # full speed from 80 °C; the rest (disks, ~36 °C) from 50 °C.
         for t in "$ec"/temp*_input; do
