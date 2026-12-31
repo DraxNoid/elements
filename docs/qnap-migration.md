@@ -146,12 +146,21 @@ data drives are wiped.
       `node_modules` folders and Dynmap tiles went as tars in `archives/`
       (`node_modules.tar`, `dynmap-tiles.tar`, compared with `tar -d`: identical);
       unpack those when copying back.
-- [ ] Unmount and stop the old RAID: `umount /mnt/qts; vgchange -an vg1; mdadm --stop /dev/md1`.
-- [ ] Create the pool and datasets (commands in `machines/helium/hdd.nix`),
-      set `poolExists = true` there, update helium.
+- [x] Unmount and stop the old RAID: `umount /mnt/qts; vgchange -an vg1; mdadm --stop /dev/md1`.
+- [x] Create the pool and datasets (commands in `machines/helium/hdd.nix`),
+      set `poolExists = true` there, update helium. Done 31 Dec ~11:50: old
+      drives wiped, raidz2 `hdd` (6.9 TiB), /data + photos/documents/backup.
+      The small SSD /data contents were moved over; the SSD copy is in
+      `/data.ssd-old` (delete later). Note: a deploy starts qBittorrent even
+      when masked; stop it again after each deploy until the torrents are back.
 - [ ] **Own data back** from the PC (`/mnt/pc`): photos → `/data/photos`, documents →
       `/data/documents` (Joplin → `/data/documents/joplin`), backup →
       `/data/backup`.
+      Running since 12:06 (`/root/copy-back.sh`, log `/root/copy-back.log`):
+      Photos → /data/photos, Immich library → /data/photos/immich, Nextcloud
+      photos/videos → /data/photos/nextcloud, JoplinSync → /data/documents/joplin-old,
+      Minecraft → /data/backup/minecraft, immich.dump + postgres → /data/backup/immich-db,
+      archives unpacked in place.
 - [ ] **Torrents back** from the PC: share `D:\torrents` on the PC, then on
       helium `mount -t cifs //<pc>/torrents /mnt/pc -o ro,username=<user>`
       and `rsync -a --info=progress2 /mnt/pc/ /data/torrents/`.
