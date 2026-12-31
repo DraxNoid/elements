@@ -153,7 +153,7 @@ data drives are wiped.
       The small SSD /data contents were moved over; the SSD copy is in
       `/data.ssd-old` (delete later). Note: a deploy starts qBittorrent even
       when masked; stop it again after each deploy until the torrents are back.
-- [ ] **Own data back** from the PC (`/mnt/pc`): photos → `/data/photos`, documents →
+- [x] **Own data back** from the PC (`/mnt/pc`): photos → `/data/photos`, documents →
       `/data/documents` (Joplin → `/data/documents/joplin`), backup →
       `/data/backup`.
       Running since 12:06 (`/root/copy-back.sh`, log `/root/copy-back.log`):
@@ -161,6 +161,18 @@ data drives are wiped.
       photos/videos → /data/photos/nextcloud, JoplinSync → /data/documents/joplin-old,
       Minecraft → /data/backup/minecraft, immich.dump + postgres → /data/backup/immich-db,
       archives unpacked in place.
+      Done 31 Dec 16:44, all streams exit 0, both tars unpacked. Permissions fixed
+      16:58: documents/backup/photos group media (dirs 2775, files ug+rw),
+      /data/photos 2770, /data/photos/immich immich:media (2750/640).
+- [x] **Immich restored** 31 Dec 17:01 (2.5.2 dump → 3.4.3): restored with
+      `pg_restore --no-owner --role=immich` (extensions created first), then
+      paths rewritten in SQL: `/data/` → `/data/photos/immich/` (uploads, thumbs,
+      faces) and `/photos/` → `/data/photos/` (external library, import path
+      `/data/photos`, exclusion `**/immich/**` added). **Careful**: on first
+      start Immich saw MediaLocation `/data` in system_metadata and rewrote
+      `/data` → `/data/photos/immich` again on top; undone with the inverse
+      replace. Doing it again: rewrite only `/photos/`, let Immich move `/data`.
+      All 24,738 originals and 50,914 files checked to exist.
 - [x] **Torrents back** from the PC: share `D:\torrents` on the PC, then on
       helium `mount -t cifs //<pc>/torrents /mnt/pc -o ro,username=<user>`
       and `rsync -a --info=progress2 /mnt/pc/ /data/torrents/`.
