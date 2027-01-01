@@ -214,3 +214,8 @@ The router is down from shutting hydrogen down until its VM runs on NixOS
 - [x] **Sonarr/Radarr/Lidarr rescanned** 31 Dec 17:05: keep-folder.txt in each /data/media root (an empty root folder blocks rescans); files now 0/0/0, nothing monitored.
 - [x] beryllium mounts helium's Samba share at /mnt/helium (4f9575d; /mnt/nas2 NFS gone).
 - [x] Cleanup 31 Dec: PC shares unmounted on helium, helium-temp-migration key removed from lithium. /data.ssd-old (helium) and helium-own (lithium) deleted after user confirmed Immich. Left: PC copy + shares + helium Windows account (keep the PC copy until helium is backed up to lithium in phase 3).
+
+- [x] Jellyfin (1 Jan): the database still had 5 Docker-era paths
+      (`/config/root/default/...`), so the shows didn't appear in any library.
+      Rewrote them to `/srv/jellyfin/...` with Jellyfin stopped and rescanned.
+      Backup: /srv/jellyfin/data/jellyfin.db.before-pathfix-20270101-1704.
