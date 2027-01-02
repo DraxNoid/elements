@@ -37,6 +37,12 @@ let
   '';
 in
 {
+  # No boost clock (3.6 GHz instead of up to 4.2). Boost is where the heat
+  # is: with Jellyfin's trickplay and Immich's integrity check running
+  # (about 2.5 threads busy), Tccd dropped from 79 °C to 60 °C within two
+  # minutes of turning it off, and the fans from 77% to their 35% floor.
+  systemd.tmpfiles.rules = [ "w /sys/devices/system/cpu/cpufreq/boost - - - - 0" ];
+
   boot.extraModulePackages = [ qnap8528 ];
   boot.kernelModules = [ "qnap8528" ];
   # Leave the front panel LEDs as the EC has them.
